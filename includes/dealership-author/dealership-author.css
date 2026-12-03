@@ -102,23 +102,6 @@
     overflow-wrap: anywhere;
 }
 
-.dealership-author__verified {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 8px 2px 6px;
-    border-radius: 20px;
-    background: #eaf6ed;
-    color: var(--tblr-success);
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.dealership-author__verified .agw-icon {
-    width: 16px;
-    height: 16px;
-}
-
 .dealership-author__address,
 .dealership-author__inventory-heading p {
     color: var(--tblr-secondary);
@@ -187,21 +170,10 @@
     gap: 4px;
 }
 
-.dealership-author__location-details h2,
-.dealership-author__location-footer > a {
+.dealership-author__location-details h2 {
     display: flex;
     align-items: center;
     gap: 6px;
-}
-
-.dealership-author__location-footer > a {
-    color: var(--tblr-link-color);
-    font-weight: 600;
-}
-
-.dealership-author__location-footer > a .agw-icon {
-    width: 16px;
-    height: 16px;
 }
 
 .dealership-author__location iframe {

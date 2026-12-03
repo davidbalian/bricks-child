@@ -5,6 +5,8 @@ defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/inventory.php';
+require_once dirname(__DIR__) . '/marketplace-design/components.php';
+autoagora_marketplace_components();
 
 $dealer = get_queried_object();
 $dealer_id = (int) $dealer->ID;
@@ -100,7 +102,7 @@ get_header();
                         <?php echo $logo_html ?: autoagora_dealership_icon('building'); ?>
                     </div>
                     <div class="dealership-author__identity-copy">
-                        <span class="dealership-author__verified"><?php echo autoagora_dealership_icon('circle-check'); ?><?php esc_html_e('Verified dealership', 'bricks-child'); ?></span>
+                        <?php echo autoagora_marketplace_verified_badge(); ?>
                         <h1 id="dealership-name"><?php echo esc_html($name); ?></h1>
                     </div>
                 </div>
@@ -137,7 +139,7 @@ get_header();
                                 <p class="dealership-author__address"><?php echo esc_html($address); ?></p>
                             <?php endif; ?>
                         </div>
-                        <a href="<?php echo esc_url($map_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get directions', 'bricks-child'); ?><?php echo autoagora_dealership_icon('arrow-up-right'); ?></a>
+                        <?php echo autoagora_marketplace_arrow_link($map_url, __('Get directions', 'bricks-child'), true); ?>
                     </div>
                 </section>
             <?php endif; ?>

@@ -18,6 +18,9 @@ if ($post_id <= 0 || get_post_type($post_id) !== 'car') {
     return;
 }
 
+// Contact shortcodes use the current post and its author from the main loop.
+the_post();
+
 $latitude  = (float) autoagora_single_car_field($post_id, 'car_latitude');
 $longitude = (float) autoagora_single_car_field($post_id, 'car_longitude');
 $has_map   = defined('GOOGLE_MAPS_API_KEY')
@@ -31,6 +34,34 @@ $has_map   = defined('GOOGLE_MAPS_API_KEY')
 
 $asset_path = get_stylesheet_directory() . '/includes/single-car/';
 $asset_url  = get_stylesheet_directory_uri() . '/includes/single-car/';
+$marketplace_base = defined('AUTOAGORA_MARKETPLACE_ASSET_URL')
+    ? AUTOAGORA_MARKETPLACE_ASSET_URL
+    : get_stylesheet_directory_uri();
+$design_path = __DIR__ . '/includes/';
+require_once $design_path . 'marketplace-design/components.php';
+autoagora_marketplace_components();
+wp_enqueue_style('autoagora-single-car-button-kit', get_stylesheet_directory_uri() . '/includes/dealer-integration/assets/button-kit/buttons.css', array(), '1.2.0');
+wp_enqueue_style(
+    'autoagora-marketplace-buttons',
+    $marketplace_base . '/includes/dealership-author/marketplace-buttons.css',
+    array('autoagora-single-car-button-kit'),
+    filemtime($design_path . 'dealership-author/marketplace-buttons.css')
+);
+wp_add_inline_style('autoagora-marketplace-components', '@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(' . esc_url(get_template_directory_uri() . '/assets/fonts/builder/Inter.woff2') . ') format("woff2")}');
+
+$action_button = static function (string $shortcode, string $existing_class, string $variant, bool $icon_only = false): string {
+    $html = new WP_HTML_Tag_Processor(do_shortcode($shortcode));
+    if ($html->next_tag(array('class_name' => $existing_class))) {
+        $html->remove_attribute('style');
+        $html->add_class('btn');
+        $html->add_class($variant);
+        if ($icon_only) {
+            $html->add_class('btn-icon');
+        }
+    }
+    return $html->get_updated_html();
+};
+
 
 if ($has_map) {
     $maps_url = add_query_arg(
@@ -45,9 +76,9 @@ if ($has_map) {
 
 wp_enqueue_style(
     'autoagora-single-car',
-    $asset_url . 'single-car.css',
-    array('bricks-child-theme-css'),
-    filemtime($asset_path . 'single-car.css')
+    $marketplace_base . '/includes/single-car/single-car.css',
+    array('bricks-child-theme-css', 'autoagora-marketplace-buttons', 'autoagora-marketplace-components'),
+    filemtime($design_path . 'single-car/single-car.css')
 );
 wp_enqueue_script(
     'autoagora-single-car',
@@ -69,16 +100,6 @@ wp_localize_script(
         ) : null,
     )
 );
-
-$verification_css = get_stylesheet_directory() . '/includes/shortcodes/seller-verification/seller-verification.css';
-if (file_exists($verification_css)) {
-    wp_enqueue_style(
-        'seller-verification-styles',
-        get_stylesheet_directory_uri() . '/includes/shortcodes/seller-verification/seller-verification.css',
-        array('autoagora-single-car'),
-        filemtime($verification_css)
-    );
-}
 
 if (function_exists('car_card_enqueue_assets')) {
     car_card_enqueue_assets();
@@ -111,6 +132,7 @@ $terms            = autoagora_single_car_terms($post_id);
 $related_query    = autoagora_single_car_related_query($post_id, 8);
 $author_id        = (int) get_post_field('post_author', $post_id);
 $author           = get_userdata($author_id);
+$seller_id        = $author ? (int) $author->ID : 0;
 $author_name      = $author ? $author->display_name : '';
 if ($author && !in_array('dealership', (array) $author->roles, true)) {
     $private_seller_name = trim(
@@ -123,7 +145,7 @@ if ($author && !in_array('dealership', (array) $author->roles, true)) {
         $author_name = $private_seller_name;
     }
 }
-$author_url       = $author_id ? get_author_posts_url($author_id) : '';
+$author_url       = $seller_id ? get_author_posts_url($seller_id) : '';
 $city_url         = autoagora_single_car_city_url((string) $city);
 $posted_label     = autoagora_single_car_relative_date($post_id);
 $is_posted_today  = $posted_label === __('Posted today', 'bricks-child');
@@ -224,7 +246,7 @@ $has_background = !empty($background_specs);
 
 get_header();
 ?>
-<main id="primary" class="autoagora-single-car">
+<main id="primary" class="autoagora-single-car ag-buttons ag-marketplace-buttons" data-marketplace-layout="single-car">
     <div class="autoagora-single-car__container">
         <nav class="autoagora-single-car__breadcrumbs" aria-label="<?php esc_attr_e('Breadcrumb', 'bricks-child'); ?>">
             <a href="<?php echo esc_url(autoagora_localized_page_url()); ?>"><?php esc_html_e('Home', 'bricks-child'); ?></a>
@@ -263,8 +285,8 @@ get_header();
                 <?php endif; ?>
 
                 <div class="autoagora-single-car__seller">
-                    <?php if ($author_id) : ?>
-                        <?php $logo = do_shortcode('[dealership_logo user_id="' . $author_id . '" size="medium" class="autoagora-single-car__seller-logo-image"]'); ?>
+                    <?php if ($seller_id) : ?>
+                        <?php $logo = do_shortcode('[dealership_logo user_id="' . $seller_id . '" size="medium" class="autoagora-single-car__seller-logo-image"]'); ?>
                         <a class="autoagora-single-car__seller-profile" href="<?php echo esc_url($author_url); ?>">
                             <?php if ($logo !== '') : ?>
                                 <span class="autoagora-single-car__seller-logo">
@@ -272,16 +294,21 @@ get_header();
                                 </span>
                             <?php endif; ?>
                             <span class="autoagora-single-car__seller-copy">
-                                <span class="autoagora-single-car__seller-name"><?php echo autoagora_single_car_lucide_icon('user'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG. ?><?php echo esc_html($author_name); ?></span>
-                                <?php echo do_shortcode('[dealership_verified user_id="' . $author_id . '"]'); ?>
+                                <?php if ($author && in_array('dealership', (array) $author->roles, true)) : ?>
+                                    <?php echo autoagora_marketplace_verified_badge(); ?>
+                                <?php endif; ?>
+                                <span class="autoagora-single-car__seller-name"><?php echo esc_html($author_name); ?></span>
                             </span>
                         </a>
                         <?php echo $seller_reviews_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output. ?>
                     <?php endif; ?>
 
                     <div class="autoagora-single-car__contact-actions">
-                        <?php echo do_shortcode('[car_single_call_button icon_set="lucide"]'); ?>
-                        <?php echo do_shortcode('[car_single_whatsapp_button]'); ?>
+                        <?php
+                        $call_button = $action_button('[car_single_call_button icon_set="lucide"]', 'car-call-button', 'btn-primary');
+                        $whatsapp_button = $action_button('[car_single_whatsapp_button]', 'car-whatsapp-button', 'btn-outline-secondary');
+                        echo $call_button, $whatsapp_button; // Existing shortcode output with presentation classes.
+                        ?>
                     </div>
                 </div>
 
@@ -289,12 +316,11 @@ get_header();
                     <div class="autoagora-single-car__utility-row-main">
                         <div class="autoagora-single-car__views"><?php echo autoagora_single_car_lucide_icon('eye'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG. ?><?php echo do_shortcode('[car_views_counter_single car_id="' . (int) $post_id . '"]'); ?></div>
                         <div class="autoagora-single-car__utility-actions">
-                            <?php echo do_shortcode('[share_button design="single" size="normal" icon_set="lucide"]'); ?>
-                            <?php echo do_shortcode('[favorite_button car_id="' . (int) $post_id . '" design="single" size="normal" icon_set="lucide"]'); ?>
-                            <?php echo do_shortcode('[report_button car_id="' . (int) $post_id . '" design="single" size="normal" icon_set="lucide"]'); ?>
+                            <?php echo $action_button('[share_button design="single" size="normal" icon_set="lucide"]', 'share-btn', 'btn-outline-secondary', true); ?>
+                            <?php echo $action_button('[favorite_button car_id="' . (int) $post_id . '" design="single" size="normal" icon_set="lucide"]', 'favorite-btn', 'btn-outline-secondary', true); ?>
+                            <?php echo $action_button('[report_button car_id="' . (int) $post_id . '" design="single" size="normal" icon_set="lucide"]', 'report-btn', 'btn-outline-secondary', true); ?>
                         </div>
                     </div>
-                    <p class="autoagora-single-car__contact-note"><?php echo autoagora_single_car_lucide_icon('info'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG. ?><?php esc_html_e('Help the seller by mentioning you found this on Autoagora', 'bricks-child'); ?></p>
                 </div>
             </aside>
         </section>
@@ -313,10 +339,7 @@ get_header();
                                                 <th scope="row"><?php echo esc_html($spec['label']); ?></th>
                                                 <td>
                                                     <?php if (!empty($spec['url'])) : ?>
-                                                        <a class="autoagora-single-car__spec-link" href="<?php echo esc_url($spec['url']); ?>">
-                                                            <span><?php echo esc_html($spec['value']); ?></span>
-                                                            <span class="autoagora-single-car__spec-link-arrow" aria-hidden="true"><?php echo autoagora_single_car_lucide_icon('arrow-right'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG. ?></span>
-                                                        </a>
+                                                        <?php echo autoagora_marketplace_arrow_link($spec['url'], $spec['value']); ?>
                                                     <?php else : ?>
                                                         <?php echo esc_html($spec['value']); ?>
                                                     <?php endif; ?>
@@ -424,22 +447,22 @@ get_header();
         <?php endif; ?>
 
         <?php if (($city && $city_url) || $has_map) : ?>
-            <section class="autoagora-single-car__card autoagora-single-car__location-card">
-                <h2><?php esc_html_e('Location', 'bricks-child'); ?></h2>
-                <?php if ($city && $city_url) : ?>
-                    <div class="autoagora-single-car__browse-links">
-                        <span><?php echo esc_html(sprintf(__('This car is in %s.', 'bricks-child'), $city_display)); ?></span>
-                        <a href="<?php echo esc_url($city_url); ?>"><?php echo esc_html(sprintf(__('View all cars in %s', 'bricks-child'), $city_display)); ?></a>
-                    </div>
-                <?php endif; ?>
+            <section class="autoagora-single-car__card autoagora-single-car__location-card" aria-labelledby="single-car-location">
                 <?php if ($has_map) : ?>
-                    <div
-                        id="autoagora-single-car-map"
-                        class="autoagora-single-car__map"
-                        role="region"
-                        aria-label="<?php esc_attr_e('Car location map', 'bricks-child'); ?>"
-                    ></div>
+                    <div id="autoagora-single-car-map" class="autoagora-single-car__map" role="region"
+                        aria-label="<?php esc_attr_e('Car location map', 'bricks-child'); ?>"></div>
                 <?php endif; ?>
+                <div class="autoagora-single-car__location-info">
+                    <div>
+                        <h2 id="single-car-location" class="ag-marketplace-section-title"><?php esc_html_e('Location', 'bricks-child'); ?></h2>
+                        <?php if ($address || $city_display) : ?>
+                            <p><?php echo esc_html($address ?: $city_display); ?></p>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($city && $city_url) : ?>
+                        <?php echo autoagora_marketplace_arrow_link($city_url, sprintf(__('View all cars in %s', 'bricks-child'), $city_display)); ?>
+                    <?php endif; ?>
+                </div>
             </section>
         <?php endif; ?>
 
@@ -470,7 +493,7 @@ get_header();
     <?php if ($related_query instanceof WP_Query && $related_query->have_posts()) : ?>
         <section class="autoagora-single-car__related" aria-labelledby="single-car-related-heading">
             <div class="autoagora-single-car__container">
-                <h2 id="single-car-related-heading"><?php esc_html_e('Related Cars', 'bricks-child'); ?></h2>
+                <h2 id="single-car-related-heading" class="ag-marketplace-section-title"><?php esc_html_e('Related cars', 'bricks-child'); ?></h2>
                 <div class="autoagora-single-car__related-grid car-card-grid">
                     <?php
                     $related_index = 0;

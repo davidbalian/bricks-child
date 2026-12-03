@@ -1,0 +1,36 @@
+.ag-marketplace-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: #0b72c1;
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: .18em;
+}
+
+.ag-marketplace-link:is(:hover, :focus-visible) > span {
+    text-decoration: underline;
+}
+
+.ag-marketplace-link svg,
+.ag-marketplace-verified svg {
+    display: block;
+    flex: none;
+}
+
+.ag-marketplace-verified {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    gap: 6px;
+    padding: 2px 8px 2px 6px;
+    border-radius: 999px;
+    background: #eaf6ed;
+    color: #2b7545;
+    font: 600 12px/1.5 Inter, system-ui, sans-serif;
+}
+
+.ag-marketplace-section-title {
+    color: #2a3546;
+    font: 600 18px/1.5 Inter, system-ui, sans-serif;
+}
