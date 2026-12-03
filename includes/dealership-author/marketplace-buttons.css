@@ -1,0 +1,81 @@
+/* Opt in with ag-buttons and ag-marketplace-buttons after the Postaki button kit. */
+.ag-marketplace-buttons {
+    --ag-button-radius: 999px;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn:is(.btn-primary, .btn-outline-secondary) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-block: 0;
+    padding-inline: var(--tblr-btn-padding-x, 24px);
+    border: var(--button-border-width, 1px) solid var(--button-border, transparent);
+    border-radius: var(--tblr-btn-border-radius, 8px);
+    background-color: var(--button-bg);
+    background-image: var(--button-gradient, none);
+    color: var(--button-text);
+    box-shadow: var(--button-shadow, 0 1px 2px rgb(25 44 66 / 10%));
+    font-family: inherit;
+    font-size: var(--tblr-btn-font-size, 16px);
+    font-weight: var(--tblr-btn-font-weight, 600);
+    line-height: var(--tblr-btn-line-height, 24px);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn:is(.btn-primary, .btn-outline-secondary):has(> :is(.agw-icon, .icon)) {
+    padding-inline-start: calc(var(--tblr-btn-padding-x, 24px) - 2px);
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-primary {
+    --button-bg: var(--tblr-btn-variant);
+    --button-border: color-mix(in oklab, var(--tblr-btn-variant), #000 10%);
+    --button-border-width: var(--tblr-btn-border-width, 0px);
+    --button-gradient: linear-gradient(180deg, color-mix(in oklab, #fff 12%, transparent), transparent);
+    /* Match Tabler's primary button on the standalone dealer sign-in page. */
+    --button-shadow:
+        inset 0 1px 0 0 color-mix(in oklab, var(--tblr-btn-variant), #fff 30%),
+        inset 0 -1px 0 0 color-mix(in oklab, var(--tblr-btn-variant), #000 4%),
+        0 1px 2px 0 color-mix(in oklab, rgb(18 18 23 / 40%) 12.5%, transparent);
+    --button-text: var(--tblr-btn-variant-fg);
+    padding-block: var(--tblr-btn-padding-y, 12px);
+    cursor: pointer;
+    user-select: none;
+    transition: color .15s ease-in-out, background-color .15s ease-in-out,
+        border-color .15s ease-in-out, outline-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-primary:is(:hover, :focus-visible, :active) {
+    --button-bg: var(--tblr-btn-variant-darken);
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-primary:active {
+    --button-shadow: 0 0 0 #000;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-outline-secondary {
+    --button-bg: #fff;
+    --button-text: var(--tblr-body-color, #2a3546);
+    --button-border: #d6deea;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-outline-secondary:is(:hover, :active) {
+    --button-bg: #f4f4f5;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn:is(.btn-primary, .btn-outline-secondary):focus-visible {
+    outline: 2px solid var(--tblr-primary, #0d86e3);
+    outline-offset: 3px;
+}
+
+:is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-primary:focus-visible {
+    outline-color: color-mix(in oklab, var(--tblr-primary, #0d86e3) 50%, var(--tblr-body-bg, #f6f8fb));
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn:is(.btn-primary, .btn-outline-secondary) {
+        transition: none;
+    }
+}

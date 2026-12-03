@@ -1,0 +1,389 @@
+/* The Postaki workspace and button kit apply within this marketplace page only. */
+.dealership-author {
+    --tblr-primary: #0d86e3;
+    --tblr-primary-darken: #0b75c9;
+    --tblr-link-color: #0b72c1;
+    --tblr-body-color: #2a3546;
+    --tblr-secondary: #526179;
+    --tblr-bg-surface: #fff;
+    --tblr-body-bg: #f6f8fb;
+    --tblr-border-color: #e0e6ef;
+    --tblr-border-radius: 8px;
+    --tblr-success: #2b7545;
+    --tblr-font-sans-serif: Inter, system-ui, sans-serif;
+    background: var(--tblr-body-bg);
+    color: var(--tblr-body-color);
+    font-family: var(--tblr-font-sans-serif);
+    min-height: 0;
+}
+
+.dealership-author h1,
+.dealership-author h2,
+.dealership-author h3 {
+    color: var(--tblr-body-color);
+    font-family: inherit;
+}
+
+.dealership-author :is(#dealership-overview, #dealership-location, #dealership-inventory) {
+    scroll-margin-top: 120px;
+}
+
+.dealership-author .dealership-author__main {
+    max-width: 1280px;
+    margin-inline: auto;
+}
+
+.dealership-author__overview {
+    display: grid;
+    align-items: stretch;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.dealership-author__overview--with-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dealership-author__card {
+    min-width: 0;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface);
+    box-shadow: 0 1px 2px rgb(25 44 66 / 4%);
+}
+
+.dealership-author__profile {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
+
+.dealership-author__identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dealership-author__avatar {
+    display: grid;
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #e0e6ef;
+    border-radius: var(--tblr-border-radius);
+    background: #eff5fb;
+    color: var(--tblr-link-color);
+}
+
+.dealership-author__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+}
+
+.dealership-author__avatar .agw-icon {
+    width: 30px;
+    height: 30px;
+}
+
+.dealership-author__identity-copy {
+    display: grid;
+    min-width: 0;
+    justify-items: start;
+    gap: 5px;
+}
+
+.dealership-author__identity h1 {
+    font-size: clamp(24px, 2.4vw, 32px);
+    overflow-wrap: anywhere;
+}
+
+.dealership-author__verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px 2px 6px;
+    border-radius: 20px;
+    background: #eaf6ed;
+    color: var(--tblr-success);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dealership-author__verified .agw-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.dealership-author__address,
+.dealership-author__inventory-heading p {
+    color: var(--tblr-secondary);
+}
+
+.dealership-author__reviews .seller-reviews-container {
+    margin: 0;
+}
+
+.dealership-author__contact {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.dealership-author__actions {
+    display: grid;
+    gap: 8px;
+}
+
+.dealership-author__action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dealership-author__actions .agw-icon {
+    margin-inline-end: 2px;
+}
+
+.dealership-author__actions .dealership-author__brand-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    mix-blend-mode: multiply;
+}
+
+.dealership-author__location {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dealership-author__location-footer,
+.dealership-author__inventory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 16px 24px;
+}
+
+.dealership-author__inventory-heading {
+    border-bottom: 1px solid var(--tblr-border-color);
+}
+
+.dealership-author__location iframe + .dealership-author__location-footer {
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.dealership-author__location-details {
+    display: grid;
+    gap: 4px;
+}
+
+.dealership-author__location-details h2,
+.dealership-author__location-footer > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dealership-author__location-footer > a {
+    color: var(--tblr-link-color);
+    font-weight: 600;
+}
+
+.dealership-author__location-footer > a .agw-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.dealership-author__location iframe {
+    width: 100%;
+    min-height: 260px;
+    flex: 1;
+    border: 0;
+    background: #ecf1f5;
+}
+
+.dealership-author__inventory .dealership-author__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 24px;
+}
+
+.dealership-author__grid .car-card {
+    min-width: 0;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    overflow: hidden;
+}
+
+.dealership-author__grid .car-card:is(:hover, :focus-within) {
+    box-shadow: 0 3px 12px rgb(24 43 65 / 10%);
+}
+
+.dealership-author__grid .car-card-slider {
+    border-radius: 0;
+}
+
+.dealership-author__grid .car-card-body {
+    padding: 12px;
+    border: 0;
+    border-radius: 0;
+}
+
+.dealership-author__grid .car-card-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dealership-author__grid .car-card-specs {
+    font-size: 12px;
+}
+
+.dealership-author__grid .car-card-price {
+    font: 700 20px/1.3 var(--tblr-font-sans-serif);
+    font-variant-numeric: tabular-nums;
+}
+
+.dealership-author__inventory-tail {
+    position: relative;
+    overflow-anchor: none;
+}
+
+.dealership-author__inventory-trigger {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.dealership-author__inventory-tail > :is(nav, p) {
+    padding: 0 24px 16px;
+    color: var(--tblr-secondary);
+}
+
+.dealership-author__inventory-tail nav:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.dealership-author__inventory-tail a {
+    color: var(--tblr-link-color);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.dealership-author__inventory-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dealership-author__grid .dealership-author__new-card {
+        animation: dealership-author-appear 180ms ease-out both;
+    }
+}
+
+@keyframes dealership-author-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.dealership-author__empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 40px 24px;
+    color: var(--tblr-secondary);
+}
+
+@media (max-width: 1200px) {
+    .dealership-author__inventory .dealership-author__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Match the mobile dock breakpoint in global-header.css. */
+@media (max-width: 840px) {
+    .dealership-author {
+        background: var(--tblr-bg-surface);
+    }
+
+    .dealership-author .agw-main {
+        padding: 20px 16px 24px;
+    }
+
+    .dealership-author__overview--with-map {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dealership-author__card {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .dealership-author__profile {
+        padding: 0;
+    }
+
+    .dealership-author__location iframe {
+        border-radius: var(--tblr-border-radius);
+    }
+
+    .dealership-author__location-footer {
+        padding: 12px 0 0;
+    }
+
+    .dealership-author__location iframe + .dealership-author__location-footer,
+    .dealership-author__inventory-heading {
+        border: 0;
+    }
+
+    .dealership-author__inventory {
+        border-top: 1px solid var(--tblr-border-color);
+        padding-top: 20px;
+    }
+
+    .dealership-author__inventory-heading,
+    .dealership-author__empty,
+    .dealership-author__inventory-tail > :is(nav, p) {
+        padding-inline: 0;
+    }
+
+    .dealership-author__inventory-heading {
+        padding-block: 0 12px;
+    }
+
+    .dealership-author__inventory .dealership-author__grid {
+        padding: 0;
+    }
+}
+
+@media (max-width: 730px) {
+    .dealership-author__inventory .dealership-author__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .dealership-author__inventory .dealership-author__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
