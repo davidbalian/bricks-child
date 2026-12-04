@@ -25,13 +25,28 @@ This is the dense technical map for future agents. It favors pointers, contracts
 - `template-buyer-requests.php`: buyer request index.
 - `template-create-buyer-request.php`: buyer request form.
 - `single-buyer_request.php`: single buyer request display.
-- `single-car.php`: repository-owned single car display; reuses the gallery/contact/review/action shortcodes and ranks exact-model related cars through the shared marketplace query executor.
+- `single-car.php`: public car listing template. See Public Marketplace Templates below.
 - `taxonomy-car_make-landing.php`: managed make/model SEO landing template.
 - `template-cars-city-{nicosia,limassol,larnaca,paphos}.php`: city landing templates.
-- `template-test-cars.php`: large browse/test template; inspect only when debugging that exact route.
+- `template-test-cars.php`: live `/cars/` browse template. See Public Marketplace Templates below.
 - `404.php`: branded not-found page.
 - `csv_analysis.php`: standalone-ish CSV analysis/import helper.
 - `car-make-landing-pages-guide.md`: original SEO implementation brief.
+
+## Public Marketplace Templates
+
+Release status recorded on 4 December 2026.
+
+| Live page | PHP template and behavior |
+|---|---|
+| `/dealership/{slug}/` | `includes/dealership-author/author-dealership.php`. Desktop dealer and map panels split evenly and stack into a wider layout on mobile. Stock uses the shared car cards, loads in batches as visitors scroll, and excludes sold cars. |
+| `/car/{slug}/` | `single-car.php`. Retains the gallery, lightbox, spec pills and tables. Uses shared review styling and car cards for related listings. The 50/50 phone and WhatsApp row slides above the mobile navigation after the main contact buttons scroll out of view. |
+| `/dealerships/` | `includes/dealership-archive/template.php`. Retains the hero, filters by city, sorts dealerships by listing count, and loads more cards as visitors scroll. |
+| `/cars/` | `template-test-cars.php`. The Location pill uses the other pills’ styling. The mobile pill row fades at edges with more content. Filters uses the shared small secondary icon button. The public page and both filter panels were checked signed out at 320px. |
+
+- These pages render their main content in PHP with Bricks handling the shared header and footer. Production selects the dealership and single-car templates through `includes/marketplace-design/production-loader.php` and the dealer directory through `includes/dealership-archive/production-loader.php`. The Cars archive uses the child theme page template. Dealer account and profile editing live under `includes/user-account/my-account/`.
+- The Postaki button kit under `includes/dealer-integration/assets/button-kit/` is the base for `includes/dealership-author/marketplace-buttons.css`. The shared small variant uses 14px text, a 16px icon, an 8px gap and 2px less padding on the icon side in left-to-right layouts. Shared arrow links, verified badges and review styling live in `includes/marketplace-design/components.php` and `components.css`. The filter pills use `includes/marketplace-design/filter-pills.css`. The dealer inventory and related cars use `render_car_card()` from `includes/shortcodes/car-card/car-card.php`.
+- GitHub release references are `9823ec9` for the public dealership template, `b03a358` for single-car and shared design, `e18424a` for the dealer directory, contact row and search/banner changes, and `ad3cc04` for the Cars filters. The Cars release contains five template and asset files. Staging7 preview loaders, test files and demo stock stay outside the production release.
 
 ## Bootstrap Flow
 
