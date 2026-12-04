@@ -222,10 +222,6 @@ body.admin-bar .autoagora-single-car__gallery {
     margin-bottom: 1.5rem;
 }
 
-.autoagora-single-car__seller .seller-reviews-empty-inline {
-    justify-content: flex-start;
-}
-
 .autoagora-single-car__address {
     display: flex;
     align-items: flex-start;
@@ -246,9 +242,10 @@ body.admin-bar .autoagora-single-car__gallery {
 }
 
 .autoagora-single-car__contact-actions {
+    --ag-contact-gap: .75rem;
     display: flex;
     flex-wrap: wrap;
-    gap: .75rem;
+    gap: var(--ag-contact-gap);
     margin-top: auto;
 }
 
@@ -722,31 +719,10 @@ body.admin-bar .autoagora-single-car__gallery {
     border-radius: var(--single-car-radius-card);
 }
 
-.autoagora-single-car .seller-reviews-empty-message,
-.autoagora-single-car .seller-reviews-see-all-link,
-.autoagora-single-car .seller-reviews-see-all-link:hover,
-.autoagora-single-car .seller-reviews-see-all-link:focus {
-    color: var(--single-car-text);
-    font-size: var(--single-car-font-meta);
-    line-height: var(--single-car-leading-ui);
-}
-
-.autoagora-single-car .seller-reviews-see-all-link,
-.autoagora-single-car .seller-reviews-see-all-link:hover,
-.autoagora-single-car .seller-reviews-see-all-link:focus {
-    color: var(--single-car-link);
-}
-
-.autoagora-single-car__seller-name,
-.autoagora-single-car .seller-reviews-see-all-link {
+.autoagora-single-car__seller-name {
     font-weight: var(--single-car-weight-medium);
     text-decoration: none;
     text-underline-offset: .18em;
-}
-
-.autoagora-single-car .seller-reviews-see-all-link:hover,
-.autoagora-single-car .seller-reviews-see-all-link:focus-visible {
-    text-decoration: underline;
 }
 
 .autoagora-single-car__related .car-card {

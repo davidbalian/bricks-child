@@ -300,10 +300,12 @@ get_header();
                                 <span class="autoagora-single-car__seller-name"><?php echo esc_html($author_name); ?></span>
                             </span>
                         </a>
-                        <?php echo $seller_reviews_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output. ?>
+                        <div class="ag-marketplace-reviews">
+                            <?php echo $seller_reviews_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output. ?>
+                        </div>
                     <?php endif; ?>
 
-                    <div class="autoagora-single-car__contact-actions">
+                    <div class="autoagora-single-car__contact-actions ag-marketplace-contact-row">
                         <?php
                         $call_button = $action_button('[car_single_call_button icon_set="lucide"]', 'car-call-button', 'btn-primary');
                         $whatsapp_button = $action_button('[car_single_whatsapp_button]', 'car-whatsapp-button', 'btn-outline-secondary');

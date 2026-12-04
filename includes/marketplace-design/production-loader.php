@@ -7,14 +7,19 @@ if (wp_parse_url(get_option('home'), PHP_URL_HOST) !== 'autoagora.cy') {
     return;
 }
 
-$marketplace_bundle = __DIR__ . '/autoagora-public-marketplace';
+// The installed theme can still register the banner until its source catches up.
+add_action('after_setup_theme', static function () {
+    remove_action('wp_body_open', 'autoagora_render_facebook_group_campaign_banner', 6);
+}, PHP_INT_MAX);
+
+$marketplace_bundle = __DIR__ . '/autoagora-public-marketplace-v2';
 if (!is_readable($marketplace_bundle . '/single-car.php')
     || !is_readable($marketplace_bundle . '/includes/dealership-author/author-dealership.php')
     || !is_readable($marketplace_bundle . '/includes/marketplace-design/components.php')) {
     return;
 }
 
-define('AUTOAGORA_MARKETPLACE_ASSET_URL', plugins_url('autoagora-public-marketplace', __FILE__));
+define('AUTOAGORA_MARKETPLACE_ASSET_URL', plugins_url('autoagora-public-marketplace-v2', __FILE__));
 
 add_filter('template_include', static function ($template) use ($marketplace_bundle) {
     global $wp;

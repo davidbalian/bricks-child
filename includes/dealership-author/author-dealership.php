@@ -106,13 +106,13 @@ get_header();
                         <h1 id="dealership-name"><?php echo esc_html($name); ?></h1>
                     </div>
                 </div>
-                <div class="dealership-author__reviews"><?php echo $reviews; ?></div>
+                <div class="dealership-author__reviews ag-marketplace-reviews"><?php echo $reviews; ?></div>
                 <?php if ($contact_rows) : ?>
                     <div class="dealership-author__contact">
                         <h2><?php esc_html_e('Socials & contact', 'bricks-child'); ?></h2>
                         <div class="dealership-author__actions">
                             <?php foreach ($contact_rows as $row) : ?>
-                                <div class="dealership-author__action-row">
+                                <div class="dealership-author__action-row ag-marketplace-contact-row">
                                     <?php foreach ($row as list($url, $label, $icon)) : ?>
                                         <?php if ($icon === '') : ?>
                                             <a class="btn btn-primary" href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>

@@ -125,9 +125,10 @@
 }
 
 .dealership-author__action-row {
+    --ag-contact-gap: 8px;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--ag-contact-gap);
 }
 
 .dealership-author__actions .agw-icon {

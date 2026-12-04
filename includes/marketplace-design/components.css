@@ -34,3 +34,37 @@
     color: #2a3546;
     font: 600 18px/1.5 Inter, system-ui, sans-serif;
 }
+
+.ag-marketplace-reviews .seller-reviews-empty-inline {
+    justify-content: flex-start;
+}
+
+.ag-marketplace-reviews .seller-reviews-empty-message,
+.ag-marketplace-reviews .seller-reviews-see-all-link {
+    font-size: var(--small-font-size, 14px);
+    line-height: 1.5;
+}
+
+.ag-marketplace-reviews .seller-reviews-empty-message {
+    color: #222831;
+}
+
+.ag-marketplace-reviews .seller-reviews-see-all-link {
+    color: #357fca;
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: .18em;
+}
+
+.ag-marketplace-reviews .seller-reviews-see-all-link:is(:hover, :focus-visible) {
+    color: #357fca;
+    text-decoration: underline;
+}
+
+@media (max-width: 840px) {
+    .ag-marketplace-contact-row > .btn {
+        flex: 1 1 calc((100% - var(--ag-contact-gap)) / 2);
+        min-inline-size: max-content;
+        box-sizing: border-box;
+    }
+}

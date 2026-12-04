@@ -324,7 +324,7 @@ function autoagora_render_facebook_group_campaign_banner(): void
     </aside>
     <?php
 }
-add_action('wp_body_open', 'autoagora_render_facebook_group_campaign_banner', 6);
+// add_action('wp_body_open', 'autoagora_render_facebook_group_campaign_banner', 6);
 
 /**
  * Add attribution parameters to seller-shared listing links.
