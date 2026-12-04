@@ -1,0 +1,280 @@
+.aa-dealer-archive {
+    --aa-archive-ink: #13253a;
+    --aa-archive-muted: #52657a;
+    --aa-archive-border: #dce4ee;
+    --aa-archive-blue: #075fb4;
+    --aa-archive-surface: #f7f9fc;
+    background: var(--aa-archive-surface);
+    color: var(--aa-archive-ink);
+}
+
+.aa-dealer-archive__hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: 60vh;
+    padding: 2rem 1rem;
+    place-items: center;
+    overflow: hidden;
+    background: #14283b;
+    color: #fff;
+    text-align: center;
+}
+
+.aa-dealer-archive__hero-image,
+.aa-dealer-archive__hero::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.aa-dealer-archive__hero-image {
+    z-index: -2;
+    object-fit: cover;
+}
+
+.aa-dealer-archive__hero::after {
+    z-index: -1;
+    background: linear-gradient(100deg, rgba(1, 16, 29, .85), rgba(1, 16, 29, .57));
+    content: "";
+}
+
+.aa-dealer-archive__hero-copy h1 {
+    margin: 0 0 .25rem;
+    color: inherit;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+}
+
+.aa-dealer-archive__hero-copy p {
+    margin: 0;
+}
+
+.aa-dealer-archive__hero-copy .aa-dealer-archive__hero-domain {
+    margin-bottom: .5rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.aa-dealer-archive__content {
+    width: min(100% - 2rem, 75rem);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 5vw, 4rem);
+    scroll-margin-top: 6rem;
+}
+
+.aa-dealer-archive__content h2 {
+    margin: 0;
+    color: var(--aa-archive-ink);
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    line-height: 1.15;
+}
+
+.aa-dealer-archive__intro {
+    margin: .55rem 0 1.25rem;
+    color: var(--aa-archive-muted);
+}
+
+.aa-dealer-archive__intro a {
+    color: var(--aa-archive-blue);
+    text-decoration: none;
+    text-underline-offset: .15em;
+}
+
+.aa-dealer-archive__intro a:hover {
+    text-decoration: underline;
+}
+
+.aa-dealer-archive__pagination {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.aa-dealer-archive__pagination .btn {
+    min-height: 44px;
+    --tblr-btn-padding-x: 16px;
+    --tblr-btn-padding-y: 8px;
+    --tblr-btn-font-size: .9rem;
+}
+
+.aa-dealer-archive__count {
+    margin: 1.3rem 0 .8rem;
+    color: var(--aa-archive-muted);
+    font-size: .9rem;
+}
+
+.aa-dealer-archive__count:has(+ .aa-dealer-archive__empty) {
+    text-align: center;
+}
+
+.aa-dealer-archive__empty {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: .5rem 1rem;
+    text-align: center;
+}
+
+.aa-dealer-archive__empty p {
+    margin: 0;
+}
+
+.aa-dealer-archive__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: .85rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.aa-dealer-archive__dealer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .9rem;
+    align-items: center;
+    height: 100%;
+    min-height: 104px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #dfe2e6;
+    border-radius: 1rem;
+    background: #fff;
+    color: var(--aa-archive-ink);
+    text-decoration: none;
+    transition: box-shadow 0.1s ease;
+}
+
+.aa-dealer-archive__dealer:is(:hover, :focus-visible) {
+    color: var(--aa-archive-ink);
+}
+
+.aa-dealer-archive__dealer:focus-visible {
+    outline: 2px solid var(--aa-archive-blue);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .aa-dealer-archive__dealer:hover {
+        box-shadow: 0 3px 6px rgba(42, 53, 70, 0.08);
+    }
+}
+
+.aa-dealer-archive__logo {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--aa-archive-border);
+    border-radius: 10px;
+    background: #f4f7fb;
+    color: var(--aa-archive-muted);
+}
+
+.aa-dealer-archive__logo:has(img) {
+    border: 0;
+}
+
+.aa-dealer-archive__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+}
+
+.aa-dealer-archive__dealer-info {
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+}
+
+.aa-dealer-archive__name {
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.aa-dealer-archive__stock,
+.aa-dealer-archive__city {
+    color: var(--aa-archive-muted);
+    font-size: .85rem;
+}
+
+.aa-dealer-archive__city {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+}
+
+.aa-dealer-archive__pagination {
+    gap: .85rem;
+    margin-top: 1.25rem;
+}
+
+@media (max-width: 840px) {
+    .aa-dealer-archive__filter-row {
+        position: relative;
+    }
+
+    .aa-dealer-archive__filter-row::before,
+    .aa-dealer-archive__filter-row::after {
+        position: absolute;
+        inset-block: -1px;
+        z-index: 1;
+        width: 23px;
+        opacity: 0;
+        pointer-events: none;
+        content: "";
+    }
+
+    .aa-dealer-archive__filter-row::before {
+        left: -1px;
+        background: linear-gradient(to right, var(--aa-archive-surface) 2px, transparent);
+    }
+
+    .aa-dealer-archive__filter-row::after {
+        right: -1px;
+        background: linear-gradient(to left, var(--aa-archive-surface) 2px, transparent);
+    }
+
+    .aa-dealer-archive__filter-row[data-overflow-left]::before,
+    .aa-dealer-archive__filter-row[data-overflow-right]::after {
+        opacity: 1;
+    }
+
+    .aa-dealer-archive__hero {
+        min-height: 50vh;
+    }
+
+    .aa-dealer-archive__content {
+        padding-bottom: 5rem;
+    }
+}
+
+.aa-dealer-archive__trigger {
+    height: 1px;
+    pointer-events: none;
+}
+
+.aa-dealer-archive__announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.aa-dealer-archive__load-error {
+    margin-top: 1rem;
+    color: var(--aa-archive-muted);
+}
+
+.aa-dealer-archive [data-dealer-archive-tail] [hidden] {
+    display: none;
+}

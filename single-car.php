@@ -32,8 +32,6 @@ $has_map   = defined('GOOGLE_MAPS_API_KEY')
     && $latitude !== 0.0
     && $longitude !== 0.0;
 
-$asset_path = get_stylesheet_directory() . '/includes/single-car/';
-$asset_url  = get_stylesheet_directory_uri() . '/includes/single-car/';
 $marketplace_base = defined('AUTOAGORA_MARKETPLACE_ASSET_URL')
     ? AUTOAGORA_MARKETPLACE_ASSET_URL
     : get_stylesheet_directory_uri();
@@ -82,9 +80,9 @@ wp_enqueue_style(
 );
 wp_enqueue_script(
     'autoagora-single-car',
-    $asset_url . 'single-car.js',
+    $marketplace_base . '/includes/single-car/single-car.js',
     $has_map ? array('google-maps') : array(),
-    filemtime($asset_path . 'single-car.js'),
+    filemtime($design_path . 'single-car/single-car.js'),
     true
 );
 wp_localize_script(
@@ -305,7 +303,7 @@ get_header();
                         </div>
                     <?php endif; ?>
 
-                    <div class="autoagora-single-car__contact-actions ag-marketplace-contact-row">
+                    <div class="autoagora-single-car__contact-actions ag-marketplace-contact-row" data-single-car-contact aria-label="<?php esc_attr_e('Contact seller', 'bricks-child'); ?>">
                         <?php
                         $call_button = $action_button('[car_single_call_button icon_set="lucide"]', 'car-call-button', 'btn-primary');
                         $whatsapp_button = $action_button('[car_single_whatsapp_button]', 'car-whatsapp-button', 'btn-outline-secondary');

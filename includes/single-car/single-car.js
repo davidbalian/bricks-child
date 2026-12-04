@@ -144,9 +144,72 @@
         });
     }
 
+    function initContactDock() {
+        var source = document.querySelector('[data-single-car-contact]');
+        var dock = document.querySelector('.aag-mobile-dock');
+        var links = source && source.querySelectorAll('a[href].btn');
+        if (!dock || !links || !links.length) return;
+
+        var tray = document.createElement('div');
+        var buttons = document.createElement('div');
+        tray.id = 'autoagora-single-car-contact-dock';
+        tray.className = 'autoagora-car-dock ag-buttons ag-marketplace-buttons';
+        tray.inert = true;
+        tray.setAttribute('role', 'group');
+        tray.setAttribute('aria-label', source.getAttribute('aria-label'));
+        buttons.className = 'autoagora-car-dock__buttons';
+
+        links.forEach(function (original) {
+            var link = original.cloneNode(true);
+            var isWhatsApp = link.classList.contains('car-whatsapp-button');
+            link.classList.remove('car-call-button', 'car-whatsapp-button');
+            if (isWhatsApp) link.classList.add('autoagora-car-dock__whatsapp');
+            link.removeAttribute('id');
+            link.removeAttribute('data-post-id');
+            link.removeAttribute('data-nonce');
+            link.addEventListener('click', function (event) {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                // Reuse the original contact action and its existing click tracking.
+                original.click();
+            });
+            buttons.appendChild(link);
+        });
+
+        tray.appendChild(buttons);
+        dock.prepend(tray);
+        dock.classList.add('aag-mobile-dock--with-car-contact');
+        document.body.classList.add('autoagora-car-dock-enabled');
+
+        var mobile = window.matchMedia('(max-width: 840px)');
+        var frame = null;
+        function update() {
+            frame = null;
+            var show = mobile.matches && source.getBoundingClientRect().bottom <= 0;
+            if (!show && tray.contains(document.activeElement)) {
+                var index = Array.prototype.indexOf.call(buttons.children, document.activeElement);
+                if (index >= 0) links[index].focus({ preventScroll: true });
+            }
+            tray.classList.toggle('is-visible', show);
+            tray.inert = !show;
+        }
+        function scheduleUpdate() {
+            if (frame === null) frame = window.requestAnimationFrame(update);
+        }
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+        window.addEventListener('pageshow', scheduleUpdate);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(scheduleUpdate).observe(source.closest('.autoagora-single-car__hero'));
+        }
+        update();
+    }
+
     function initSingleCarPage() {
         initDescriptionToggle();
         initLocationMap();
+        initContactDock();
     }
 
     if (document.readyState === 'loading') {

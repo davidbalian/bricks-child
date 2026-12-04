@@ -104,6 +104,8 @@ add_action( 'wp_head', function() {
     <?php
 } );
 
+// Temporarily disable the inline search strip on the cars browse template.
+remove_action( 'wp_body_open', 'autoagora_global_search_render_browse_strip', 6 );
 get_header();
 
 $listing_atts = array(

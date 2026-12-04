@@ -262,10 +262,6 @@ function autoagora_render_code_header() {
 					<?php autoagora_code_header_render_menu( 'aag-site-header__menu' ); ?>
 				</nav>
 				<div class="aag-site-header__desktop-account">
-					<button type="button" class="aag-site-header__desktop-search" data-aag-search-open aria-label="<?php esc_attr_e( 'Open search', 'bricks-child' ); ?>">
-						<?php echo autoagora_code_header_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<span><?php esc_html_e( 'Search', 'bricks-child' ); ?></span>
-					</button>
 					<?php autoagora_code_header_render_language_switcher(); ?>
 					<?php if ( is_user_logged_in() ) : ?>
 						<details class="aag-site-header__details">
@@ -292,9 +288,6 @@ function autoagora_render_code_header() {
 				<img src="<?php echo esc_url( $logo_url ); ?>" width="1024" height="213" alt="Autoagora" decoding="async" fetchpriority="high">
 			</a>
 			<div class="aag-site-header__mobile-shortcuts">
-				<button type="button" class="aag-site-header__mobile-search" data-aag-search-open aria-label="<?php esc_attr_e( 'Open search', 'bricks-child' ); ?>">
-					<?php echo autoagora_code_header_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				</button>
 				<a href="<?php echo esc_url( autoagora_code_header_url( 'add-listing' ) ); ?>"><?php esc_html_e( 'Sell My Car', 'bricks-child' ); ?></a>
 			</div>
 			<button type="button" class="aag-site-header__menu-toggle" aria-expanded="false" aria-controls="aag-site-header-drawer" aria-label="<?php esc_attr_e( 'Open menu', 'bricks-child' ); ?>">

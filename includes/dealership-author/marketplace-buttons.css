@@ -58,6 +58,7 @@
     --button-bg: #fff;
     --button-text: var(--tblr-body-color, #2a3546);
     --button-border: #d6deea;
+    --button-shadow: none;
 }
 
 :is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn.btn-outline-secondary:is(:hover, :active) {

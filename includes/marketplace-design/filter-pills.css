@@ -1,0 +1,61 @@
+/* Shared marketplace filter pills. The cars archive keeps its JS selectors. */
+.aag-filter-pills,
+.tcp-quick-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-x: auto;
+    flex: 1 1 auto;
+    scrollbar-width: none;
+}
+
+:is(.aag-filter-pills, .tcp-quick-filters)::-webkit-scrollbar {
+    display: none;
+}
+
+.aag-filter-pill,
+.tcp-quick-filter {
+    --aag-filter-pill-text: #222831;
+    --aag-filter-pill-active: #357fca;
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #f1f4f7;
+    color: var(--aag-filter-pill-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--small-font-size, 14px);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+:is(.aag-filter-pill, .tcp-quick-filter)[hidden] {
+    display: none;
+}
+
+:is(.aag-filter-pill, .tcp-quick-filter):hover {
+    border-color: transparent;
+    background: #e7ecf1;
+    color: var(--aag-filter-pill-text);
+    text-decoration: none;
+}
+
+:is(.aag-filter-pill[aria-current="true"], .tcp-quick-filter.is-active),
+:is(.aag-filter-pill[aria-current="true"], .tcp-quick-filter.is-active):hover {
+    border-color: var(--aag-filter-pill-active);
+    background: var(--aag-filter-pill-active);
+    color: #fff;
+}
+
+.aag-filter-pill:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
