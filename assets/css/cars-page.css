@@ -6,9 +6,6 @@ body {
    Filters Bar
    ============================================ */
 .tcp-filters-bar {
-    --tcp-filter-pill-bg: #f1f4f7;
-    --tcp-filter-pill-text: #222831;
-    --tcp-filter-pill-active: #357fca;
     --tcp-favourite: #e44c5e;
     border-bottom: 1px solid #e5e7eb;
     background: #fff;
@@ -80,43 +77,10 @@ body {
     align-items: center;
     gap: 0.75rem;
 }
-.tcp-quick-filters {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    overflow-x: auto;
-    flex: 1 1 auto;
-    scrollbar-width: none;
-}
-.tcp-quick-filters::-webkit-scrollbar {
-    display: none;
-}
-.tcp-quick-filter {
-    flex: 0 0 auto;
-    min-height: 38px;
-    padding: 0.45rem 0.85rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--tcp-filter-pill-bg);
-    color: var(--tcp-filter-pill-text);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: var(--small-font-size, 14px);
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
 .tcp-quick-filter__label {
     display: inline-flex;
     align-items: center;
     line-height: 1;
-}
-.tcp-quick-filter[hidden] {
-    display: none;
 }
 .tcp-quick-filter__clear {
     display: none;
@@ -141,37 +105,6 @@ body {
 .tcp-quick-filter.is-active .tcp-quick-filter__clear {
     display: inline-flex;
 }
-.tcp-quick-filter:hover {
-    border-color: transparent;
-    background: #e7ecf1;
-    color: var(--tcp-filter-pill-text);
-}
-.tcp-quick-filter.is-active,
-.tcp-quick-filter.is-active:hover {
-    border-color: var(--tcp-filter-pill-active);
-    background: var(--tcp-filter-pill-active);
-    color: #fff;
-}
-.tcp-location-filter {
-    border-color: #b8d7f1;
-    background: #eef7ff;
-    color: #0b72c1;
-    font-weight: 600;
-}
-.tcp-location-filter:hover {
-    border-color: #86bce8;
-    background: #e3f2ff;
-    color: #095f9f;
-}
-.tcp-location-filter__icon {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
 .tcp-toolbar-actions {
     display: flex;
     align-items: center;
@@ -179,24 +112,8 @@ body {
     flex: 0 0 auto;
 }
 .tcp-filters-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border: 2px solid #dfe2e6;
-    border-radius: 0.5rem;
-    background: #fff;
-    color: #2a3546;
-    font-size: var(--small-font-size, 14px);
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: border-color 0.15s, background 0.15s;
     flex-shrink: 0;
-}
-.tcp-filters-btn:hover {
-    border-color: #bbb;
-    background: #f9fafb;
+    white-space: nowrap;
 }
 
 /* Sort dropdown */
@@ -633,10 +550,6 @@ body {
     }
     .tcp-toolbar-actions {
         padding-right: 0;
-    }
-    .tcp-filters-btn {
-        flex: 0 0 auto;
-        justify-content: center;
     }
     .tcp-sort {
         flex: 0 0 auto;

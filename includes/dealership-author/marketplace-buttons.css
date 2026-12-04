@@ -3,11 +3,27 @@
     --ag-button-radius: 999px;
 }
 
+.ag-marketplace-buttons .btn.btn-sm {
+    --ag-control-height: 38px;
+    --ag-control-font-size: var(--small-font-size, 14px);
+    --ag-button-gap: 8px;
+    --tblr-btn-padding-x: 0.9rem;
+    /* The legacy theme marks the default button font size as important. */
+    font-size: var(--ag-control-font-size) !important;
+}
+
+.ag-marketplace-buttons .btn.btn-sm > :is(.agw-icon, .icon) {
+    flex-shrink: 0;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 0;
+}
+
 :is(#brx-content.ag-marketplace-buttons, .ag-marketplace-buttons) .btn:is(.btn-primary, .btn-outline-secondary) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: var(--ag-button-gap, 5px);
     padding-block: 0;
     padding-inline: var(--tblr-btn-padding-x, 24px);
     border: var(--button-border-width, 1px) solid var(--button-border, transparent);

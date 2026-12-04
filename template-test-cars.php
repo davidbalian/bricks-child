@@ -104,6 +104,20 @@ add_action( 'wp_head', function() {
     <?php
 } );
 
+// Register browse styles before the header so the first render has the final layout.
+$browse_asset_path = get_stylesheet_directory();
+$browse_asset_url = get_stylesheet_directory_uri();
+$browse_pills_path = '/includes/marketplace-design/filter-pills';
+$browse_button_kit_path = '/includes/dealer-integration/assets/button-kit/buttons.css';
+$browse_marketplace_buttons_path = '/includes/dealership-author/marketplace-buttons.css';
+$browse_layout_path = '/assets/css/cars-page.css';
+
+wp_enqueue_style( 'autoagora-filter-pills', $browse_asset_url . $browse_pills_path . '.css', array( 'bricks-child-theme-css' ), filemtime( $browse_asset_path . $browse_pills_path . '.css' ) );
+wp_enqueue_script( 'autoagora-filter-pills', $browse_asset_url . $browse_pills_path . '.js', array(), filemtime( $browse_asset_path . $browse_pills_path . '.js' ), true );
+wp_enqueue_style( 'autoagora-cars-button-kit', $browse_asset_url . $browse_button_kit_path, array( 'bricks-child-theme-css' ), filemtime( $browse_asset_path . $browse_button_kit_path ) );
+wp_enqueue_style( 'autoagora-marketplace-buttons', $browse_asset_url . $browse_marketplace_buttons_path, array( 'autoagora-cars-button-kit' ), filemtime( $browse_asset_path . $browse_marketplace_buttons_path ) );
+wp_enqueue_style( 'bricks-child-cars-page-css', $browse_asset_url . $browse_layout_path, array( 'autoagora-filter-pills', 'autoagora-marketplace-buttons' ), filemtime( $browse_asset_path . $browse_layout_path ) );
+
 // Temporarily disable the inline search strip on the cars browse template.
 remove_action( 'wp_body_open', 'autoagora_global_search_render_browse_strip', 6 );
 get_header();
@@ -169,26 +183,27 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
 			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
 		</a>
     </div>
-    <div class="tcp-filters-bar-inner">
-		<button type="button" class="tcp-filters-btn" id="tcp-filters-btn">
-			<svg class="lucide lucide-sliders-horizontal" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+    <div class="tcp-filters-bar-inner ag-buttons ag-marketplace-buttons">
+		<button type="button" class="btn btn-outline-secondary btn-sm tcp-filters-btn" id="tcp-filters-btn">
+			<svg class="icon lucide lucide-sliders-horizontal" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
 			<?php esc_html_e('Filters', 'bricks-child'); ?>
         </button>
-        <div class="tcp-quick-filters" aria-label="<?php esc_attr_e('Quick car filters', 'bricks-child'); ?>">
-            <button type="button" class="tcp-quick-filter tcp-location-filter" data-filter-target="location" data-default-label="<?php esc_attr_e('Location', 'bricks-child'); ?>">
-                <svg class="tcp-location-filter__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                <span class="tcp-quick-filter__label"><?php esc_html_e('Location', 'bricks-child'); ?></span>
-                <span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-            </button>
-            <button type="button" class="tcp-quick-filter tcp-quick-filter--favourites" data-filter-target="favorites" data-default-label="<?php esc_attr_e('Favourites', 'bricks-child'); ?>" hidden><span class="tcp-quick-filter__label"><?php esc_html_e('Favourites', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="make" data-default-label="<?php esc_attr_e('Brand and model', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Brand and model', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="price" data-default-label="<?php esc_attr_e('Price', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Price', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="year" data-default-label="<?php esc_attr_e('Year', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Year', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="mileage" data-default-label="<?php esc_attr_e('Mileage', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Mileage', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="transmission" data-default-label="<?php esc_attr_e('Transmission', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Transmission', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="body" data-default-label="<?php esc_attr_e('Body type', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Body type', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="fuel" data-default-label="<?php esc_attr_e('Fuel type', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Fuel type', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
-            <button type="button" class="tcp-quick-filter" data-filter-target="engine" data-default-label="<?php esc_attr_e('Engine size', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Engine size', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+        <div class="aag-filter-pills-row" data-aag-filter-pills-row>
+            <div class="tcp-quick-filters" data-aag-filter-pills-scroll aria-label="<?php esc_attr_e('Quick car filters', 'bricks-child'); ?>">
+                <button type="button" class="tcp-quick-filter" data-filter-target="location" data-default-label="<?php esc_attr_e('Location', 'bricks-child'); ?>">
+                    <span class="tcp-quick-filter__label"><?php esc_html_e('Location', 'bricks-child'); ?></span>
+                    <span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                </button>
+                <button type="button" class="tcp-quick-filter tcp-quick-filter--favourites" data-filter-target="favorites" data-default-label="<?php esc_attr_e('Favourites', 'bricks-child'); ?>" hidden><span class="tcp-quick-filter__label"><?php esc_html_e('Favourites', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="make" data-default-label="<?php esc_attr_e('Brand and model', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Brand and model', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="price" data-default-label="<?php esc_attr_e('Price', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Price', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="year" data-default-label="<?php esc_attr_e('Year', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Year', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="mileage" data-default-label="<?php esc_attr_e('Mileage', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Mileage', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="transmission" data-default-label="<?php esc_attr_e('Transmission', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Transmission', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="body" data-default-label="<?php esc_attr_e('Body type', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Body type', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="fuel" data-default-label="<?php esc_attr_e('Fuel type', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Fuel type', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+                <button type="button" class="tcp-quick-filter" data-filter-target="engine" data-default-label="<?php esc_attr_e('Engine size', 'bricks-child'); ?>"><span class="tcp-quick-filter__label"><?php esc_html_e('Engine size', 'bricks-child'); ?></span><span class="tcp-quick-filter__clear" aria-hidden="true"><?php echo autoagora_code_header_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></button>
+            </div>
         </div>
     </div>
     <div class="tcp-active-filters-row">

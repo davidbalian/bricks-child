@@ -59,3 +59,37 @@
     outline: 2px solid currentColor;
     outline-offset: -3px;
 }
+
+.aag-filter-pills-row {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (max-width: 840px) {
+    .aag-filter-pills-row::before,
+    .aag-filter-pills-row::after {
+        position: absolute;
+        inset-block: -1px;
+        z-index: 1;
+        width: 23px;
+        opacity: 0;
+        pointer-events: none;
+        content: "";
+    }
+
+    .aag-filter-pills-row::before {
+        left: -1px;
+        background: linear-gradient(to right, var(--aag-filter-pills-surface, #fff) 2px, transparent);
+    }
+
+    .aag-filter-pills-row::after {
+        right: -1px;
+        background: linear-gradient(to left, var(--aag-filter-pills-surface, #fff) 2px, transparent);
+    }
+
+    .aag-filter-pills-row[data-overflow-left]::before,
+    .aag-filter-pills-row[data-overflow-right]::after {
+        opacity: 1;
+    }
+}
