@@ -249,6 +249,14 @@ body.admin-bar .autoagora-single-car__gallery {
     margin-top: auto;
 }
 
+@media (min-width: 841px) {
+    .autoagora-single-car__contact-actions > .btn {
+        flex: 1 1 calc((100% - var(--ag-contact-gap)) / 2);
+        min-inline-size: max-content;
+        box-sizing: border-box;
+    }
+}
+
 .autoagora-single-car__contact-actions .car-call-button-icon {
     display: none;
 }
