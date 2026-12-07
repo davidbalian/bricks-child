@@ -1,0 +1,112 @@
+:root {
+    --aag-pill-size: 38px;
+    --aag-pill-radius: 999px;
+    --aag-pill-font-size: var(--small-font-size, 0.875rem);
+    --aag-pill-font-weight: 500;
+    --aag-pill-text: #222831;
+    --aag-pill-background: #f1f4f7;
+    --aag-pill-hover: #e7ecf1;
+    --aag-pill-active: #357fca;
+    --aag-pill-active-text: #fff;
+}
+
+body :is(a, span).page-numbers:not(.dots),
+body :is(.tcp-pagination, .buyer-requests-pagination, .dealer-profile-pagination, .car-listings-pagination)
+    :is(a, span).page-numbers:not(.dots),
+body #brx-content .bricks-pagination :is(a, span).page-numbers:not(.dots),
+body .my-listings-pagination button.my-listings-page-link,
+body .agw-pagination a,
+body .dealership-author__inventory-tail nav a,
+body #brx-content .aa-dealer-archive__pagination a.btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--aag-pill-size);
+    min-height: var(--aag-pill-size);
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--aag-pagination-border, transparent);
+    border-radius: var(--aag-pill-radius);
+    background: var(--aag-pagination-background, var(--aag-pill-background));
+    box-shadow: none;
+    color: var(--aag-pagination-text, var(--aag-pill-text));
+    /* The shared button kit otherwise forces 16 px on pagination fallback buttons. */
+    font-size: var(--aag-pill-font-size) !important;
+    font-weight: var(--aag-pill-font-weight);
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: var(--aag-pagination-cursor, pointer);
+    transition: var(--aag-pagination-transition, background-color 0.15s, color 0.15s, border-color 0.15s);
+}
+
+body .my-listings-pagination .my-listings-page-link {
+    /* Match pill padding despite the older listing button rule. */
+    padding: 0.45rem 0.85rem !important;
+}
+
+body a.page-numbers:not(.dots):hover,
+body .my-listings-pagination .my-listings-page-link:hover:not(:disabled),
+body .agw-pagination a:hover,
+body .dealership-author__inventory-tail nav a:hover,
+body #brx-content .aa-dealer-archive__pagination a.btn:hover {
+    --aag-pagination-background: var(--aag-pill-hover);
+    opacity: 1;
+}
+
+body .page-numbers:is(.current, [aria-current="page"]),
+body .my-listings-pagination .my-listings-page-link.is-active,
+body .agw-pagination a[aria-current="page"] {
+    --aag-pagination-background: var(--aag-pill-active);
+    --aag-pagination-border: var(--aag-pill-active);
+    --aag-pagination-text: var(--aag-pill-active-text);
+    --aag-pagination-cursor: default;
+}
+
+body .my-listings-pagination .my-listings-page-link:disabled {
+    cursor: not-allowed;
+}
+
+body :is(a.page-numbers, .my-listings-page-link, .agw-pagination a,
+    .dealership-author__inventory-tail nav a, .aa-dealer-archive__pagination a):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+body .page-numbers.dots,
+body .tcp-pagination .page-numbers.dots {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--aag-pill-size);
+    margin: 0;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--aag-pill-text);
+    font-size: var(--aag-pill-font-size);
+    cursor: default;
+}
+
+body :is(.bricks-pagination, .tcp-pagination, .dealer-profile-pagination) ul,
+body .agw-pagination {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+body :is(.buyer-requests-pagination, .car-listings-pagination) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --aag-pagination-transition: none;
+    }
+}

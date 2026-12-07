@@ -29,6 +29,8 @@ function bricks_child_enqueue_styles() {
     }
 
     wp_enqueue_style( 'bricks-child-theme-css', get_stylesheet_directory_uri() . '/style.css', $child_css_deps, filemtime( get_stylesheet_directory() . '/style.css' ), 'all' );
+    $pagination_styles = '/includes/marketplace-design/pagination.css';
+    wp_enqueue_style( 'autoagora-pagination', get_stylesheet_directory_uri() . $pagination_styles, array( 'bricks-child-theme-css' ), filemtime( get_stylesheet_directory() . $pagination_styles ) );
 
     // Favourites Button CSS moved to conditional loading in favorite-button.php
 
@@ -36,12 +38,8 @@ function bricks_child_enqueue_styles() {
 
     // Enqueue car listings styles
 
-    // Enqueue cars browse page styles. Must load from <head>: this CSS defines the
-    // .tcp-filters-bar / .tcp-main / grid / card layout and was previously printed
-    // inline after .tcp-main, causing a large CLS shift on first paint.
+    // Prime the shared car browse assets before the cars template renders its shortcodes.
     if (is_page_template('template-test-cars.php')) {
-        wp_enqueue_style( 'bricks-child-cars-page-css', get_stylesheet_directory_uri() . '/assets/css/cars-page.css', array('bricks-child-theme-css'), filemtime( get_stylesheet_directory() . '/assets/css/cars-page.css' ), 'all' );
-
         // car-card.css and car-listings.css are normally enqueued from inside the shortcode
         // render, which runs after wp_head and lands them in the footer. Registering the same
         // handles here resolves them in <head>, and the later shortcode calls become no-ops.
