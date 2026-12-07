@@ -24,10 +24,10 @@ body #brx-content .aa-dealer-archive__pagination a.btn {
     justify-content: center;
     min-width: var(--aag-pill-size);
     min-height: var(--aag-pill-size);
-    width: auto;
-    height: auto;
+    width: var(--aag-pagination-size, auto);
+    height: var(--aag-pagination-size, auto);
     margin: 0;
-    padding: 0.45rem 0.85rem;
+    padding: 0.45rem var(--aag-pagination-inline-padding, 0.85rem);
     border: 1px solid var(--aag-pagination-border, transparent);
     border-radius: var(--aag-pill-radius);
     background: var(--aag-pagination-background, var(--aag-pill-background));
@@ -44,9 +44,16 @@ body #brx-content .aa-dealer-archive__pagination a.btn {
     transition: var(--aag-pagination-transition, background-color 0.15s, color 0.15s, border-color 0.15s);
 }
 
+body :is(a, span).page-numbers:not(.prev, .next, .dots),
+body .my-listings-pagination .my-listings-page-link:not(.prev, .next),
+body .agw-pagination a[href] {
+    --aag-pagination-size: var(--aag-pill-size);
+    --aag-pagination-inline-padding: 0;
+}
+
 body .my-listings-pagination .my-listings-page-link {
     /* Match pill padding despite the older listing button rule. */
-    padding: 0.45rem 0.85rem !important;
+    padding: 0.45rem var(--aag-pagination-inline-padding, 0.85rem) !important;
 }
 
 body a.page-numbers:not(.dots):hover,
