@@ -15,7 +15,7 @@ body :is(.tcp-pagination, .buyer-requests-pagination, .dealer-profile-pagination
     :is(a, span).page-numbers:not(.dots),
 body #brx-content .bricks-pagination :is(a, span).page-numbers:not(.dots),
 body .my-listings-pagination button.my-listings-page-link,
-body .agw-pagination a,
+body .agw-pagination a[href],
 body .dealership-author__inventory-tail nav a,
 body #brx-content .aa-dealer-archive__pagination a.btn {
     box-sizing: border-box;
