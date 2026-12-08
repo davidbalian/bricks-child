@@ -37,7 +37,8 @@ final class AutoAgora_Car_Card_Lab {
 
         wp_enqueue_style(
             'autoagora-card-lab-fonts',
-            'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap',
+            // 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
             array(),
             null
         );
