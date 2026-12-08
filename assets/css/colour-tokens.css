@@ -1,0 +1,45 @@
+/* The guide is the first consumer. Keep the token scope here until other pages adopt it. */
+.design-guide {
+    --aa-color-text: #17273C;
+    --aa-color-text-muted: #526174;
+    --aa-color-surface: #FFFFFF;
+    --aa-color-canvas: #F5F7FA;
+    --aa-color-surface-muted: #E9EEF4;
+    --aa-color-border: #D8E0EA;
+    --aa-color-control-border: #78889B;
+    --aa-color-brand: #0B66B8;
+    --aa-color-success: #206649;
+    --aa-color-warning: #855500;
+    --aa-color-danger: #A5293B;
+
+    --aa-color-link: var(--aa-color-brand);
+    --aa-color-action: var(--aa-color-brand);
+    --aa-color-selected: var(--aa-color-brand);
+    --aa-color-focus: var(--aa-color-brand);
+    --aa-color-on-action: var(--aa-color-surface);
+    --aa-color-info: var(--aa-color-brand);
+    --aa-color-action-hover: color-mix(in srgb, var(--aa-color-brand) 76%, var(--aa-color-text));
+    --aa-color-danger-hover: color-mix(in srgb, var(--aa-color-danger) 76%, var(--aa-color-text));
+    --aa-color-brand-subtle: color-mix(in srgb, var(--aa-color-brand) 9%, var(--aa-color-surface));
+    --aa-color-success-subtle: color-mix(in srgb, var(--aa-color-success) 9%, var(--aa-color-surface));
+    --aa-color-warning-subtle: color-mix(in srgb, var(--aa-color-warning) 10%, var(--aa-color-surface));
+    --aa-color-danger-subtle: color-mix(in srgb, var(--aa-color-danger) 9%, var(--aa-color-surface));
+    --aa-color-overlay: color-mix(in srgb, var(--aa-color-text) 55%, transparent);
+    --aa-color-shadow: color-mix(in srgb, var(--aa-color-text) 18%, transparent);
+
+    /* Adapters for existing components on the guide. */
+    --dark-blue: var(--aa-color-link);
+    --light-blue: var(--aa-color-action);
+    --white: var(--aa-color-surface);
+    --text-color: var(--aa-color-text);
+    --light-text-color: var(--aa-color-text-muted);
+    --aag-pill-text: var(--aa-color-text);
+    --aag-pill-background: var(--aa-color-canvas);
+    --aag-pill-hover: var(--aa-color-surface-muted);
+    --aag-pill-active: var(--aa-color-selected);
+    --aag-pill-active-text: var(--aa-color-on-action);
+    --home-ink: var(--aa-color-text);
+    --home-muted: var(--aa-color-text-muted);
+    --home-line: var(--aa-color-border);
+    --home-blue: var(--aa-color-link);
+}

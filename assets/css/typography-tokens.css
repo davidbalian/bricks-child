@@ -1,0 +1,33 @@
+/* The guide is the first consumer of these typography roles. */
+#brx-content.design-guide {
+    --aa-font-family-body: Inter, system-ui, sans-serif;
+    --aa-font-family-heading: "Inter Tight", Inter, system-ui, sans-serif;
+    --aa-font-weight-regular: 400;
+    --aa-font-weight-medium: 500;
+    --aag-pill-font-weight: var(--aa-font-weight-medium);
+    --ag-button-weight: var(--aa-font-weight-medium);
+}
+
+#brx-content.design-guide,
+#brx-content.design-guide :where(*) {
+    letter-spacing: normal !important;
+}
+
+#brx-content.design-guide :where(h1, h2, h3, h4, h5, h6, [role="heading"], .brxe-heading,
+    .design-guide__type-display, .design-guide__metric dd, .aa-dealer-archive__name,
+    .custom-homepage-article-body strong) {
+    --aa-font-family-current: var(--aa-font-family-heading);
+    --aa-font-weight-current: var(--aa-font-weight-medium);
+}
+
+#brx-content.design-guide :where(button, .btn, .aag-filter-pill, .page-numbers:not(.dots),
+    summary, strong, b, th[scope="col"], .design-guide__steps [aria-current]) {
+    --aa-font-weight-current: var(--aa-font-weight-medium);
+}
+
+/* Preserve the icon font and weight used by existing listing-card controls. */
+#brx-content.design-guide,
+#brx-content.design-guide :where(:not(svg, svg *, .fa, .fas, .far, .fab, [class*="fa-"])) {
+    font-family: var(--aa-font-family-current, var(--aa-font-family-body));
+    font-weight: var(--aa-font-weight-current, var(--aa-font-weight-regular));
+}

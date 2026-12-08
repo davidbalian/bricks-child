@@ -1,0 +1,57 @@
+/* The guide is the first consumer of these corner radii. */
+.design-guide {
+    --aa-radius-detail: 8px;
+    --aa-radius-card: 16px;
+    --aa-radius-hero: 24px;
+    --aa-radius-pill: 999px;
+
+    --aag-pill-radius: var(--aa-radius-pill);
+}
+
+#brx-content.design-guide :is(.btn, .car-filters-search-btn, .car-card-view-all-btn, .car-card-arrow, .favorite-btn) {
+    border-radius: var(--aa-radius-pill);
+}
+
+#brx-content.design-guide :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+    select, textarea, .aa-dealer-archive__logo, .ag-marketplace-verified, .car-card-badge,
+    .car-card-price-insight, .car-card-signal-badge, .car-card-counter, .car-filter-dropdown-button
+) {
+    border-radius: var(--aa-radius-detail);
+}
+
+#brx-content.design-guide .car-filter-input {
+    border-radius: var(--aa-radius-detail) !important;
+}
+
+#brx-content.design-guide :is(
+    .car-card, .buyer-request-card, .aa-dealer-archive__dealer, .custom-homepage-article,
+    .custom-homepage-brands a, .car-filter-dropdown-menu
+) {
+    border-radius: var(--aa-radius-card);
+}
+
+#brx-content.design-guide .car-card {
+    --aa-radius-card-inner: var(--aa-radius-card);
+}
+
+#brx-content.design-guide .car-card-featured {
+    --aa-radius-card-inner: calc(var(--aa-radius-card) - 3px);
+}
+
+#brx-content.design-guide .car-card-slider {
+    border-radius: var(--aa-radius-card-inner) var(--aa-radius-card-inner) 0 0;
+}
+
+#brx-content.design-guide .car-card-body {
+    border-radius: 0 0 var(--aa-radius-card-inner) var(--aa-radius-card-inner);
+}
+
+#brx-content.design-guide .custom-homepage-hero-panel {
+    overflow: clip;
+    border-radius: var(--aa-radius-hero);
+}
+
+#brx-content.design-guide .custom-homepage-hero-media {
+    border-radius: 0;
+}
