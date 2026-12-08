@@ -424,21 +424,24 @@ get_header();
             ?>
         </div>
 
-        <div class="tcp-pagination">
-            <?php
-            if ( $cars_query->max_num_pages > 1 ) {
-                echo paginate_links( array(
-                    'total'     => $cars_query->max_num_pages,
-                    'current'   => $current_page,
-                    'base'      => $pagination_base . '%_%',
-                    'format'    => $pagination_format,
-                    'add_args'  => $pagination_filters,
-                    'prev_text' => __('Previous', 'bricks-child'),
-                    'next_text' => __('Next', 'bricks-child'),
-                    'type'      => 'list',
-                ) );
-            }
-            ?>
+        <div class="tcp-pagination-row">
+            <div class="tcp-pagination">
+                <?php
+                if ( $cars_query->max_num_pages > 1 ) {
+                    echo paginate_links( array(
+                        'total'     => $cars_query->max_num_pages,
+                        'current'   => $current_page,
+                        'base'      => $pagination_base . '%_%',
+                        'format'    => $pagination_format,
+                        'add_args'  => $pagination_filters,
+                        'prev_text' => __('Previous', 'bricks-child'),
+                        'next_text' => __('Next', 'bricks-child'),
+                        'type'      => 'list',
+                    ) );
+                }
+                ?>
+            </div>
+            <span class="tcp-pagination-status" role="status" data-loading-label="<?php esc_attr_e( 'Loading cars…', 'bricks-child' ); ?>"></span>
         </div>
     </div>
 
@@ -591,6 +594,7 @@ get_header();
     var $container  = $('#test-cars-listings');
     var $wrapper    = $container.find('.car-listings-wrapper');
     var $pagination = $container.find('.tcp-pagination');
+    var $pageStatus = $container.find('.tcp-pagination-status');
     var $overlay    = $('#tcp-filters-modal-overlay');
     var $locationOverlay = $('#tcp-location-modal-overlay');
     var $chips      = $('#tcp-active-filters');
@@ -601,7 +605,13 @@ get_header();
     var routeFilters = $container.data('pagination-filters');
     var initialPath = window.location.pathname;
     var resultsUrl = window.location.pathname + window.location.search;
-    var pageRequest;
+    var pageLoad;
+    var nextPagePrefetch;
+    var nextPageObserver;
+    var pageCache = new Map();
+    var pageCacheLifetime = 30000;
+    var maxCachedPages = 4;
+    var favoriteChanged = false;
     var locationState = {
         lat: null,
         lng: null,
@@ -672,10 +682,22 @@ get_header();
     }
 
     window.addEventListener('popstate', function() {
-        if (window.location.pathname + window.location.search !== resultsUrl) {
-            // The request URL is the source of truth for listings and filter controls.
-            window.location.reload();
+        var url = new URL(window.location.href);
+        if (url.pathname + url.search === resultsUrl) return;
+
+        var priorUrl = new URL(resultsUrl, window.location.href);
+        var page = getPageNumber(url);
+        if (page && url.search === priorUrl.search && canLoadPage(url)) {
+            var cached = readCachedPage(pageKey(url, pageRequestData(page, url)));
+            if (cached) {
+                cancelPageLoad();
+                cancelPrefetch();
+                if (displayPage(cached, { url: url, scroll: false })) return;
+            }
         }
+
+        // For a new filter or sort, restore the controls from the request URL.
+        window.location.reload();
     });
 
     function updatePagination(html) {
@@ -1335,7 +1357,7 @@ get_header();
 
     /* ── Modal apply / clear buttons ── */
     $('#tcp-modal-apply-btn').on('click', function() {
-        CarFilters.triggerFilter(group);
+        CarFilters.triggerFilter(group, true);
     });
     $('#tcp-modal-clear-btn').on('click', function() {
         allFilterKeys.forEach(function(key) {
@@ -1343,7 +1365,7 @@ get_header();
         });
         setFavoritesOnly(false, false);
         resetSort();
-        CarFilters.triggerFilter(group);
+        CarFilters.triggerFilter(group, true);
     });
 
     $('.tcp-location-radius-presets').on('click', '.tcp-radius-preset', function() {
@@ -1370,14 +1392,14 @@ get_header();
         locationState.active = true;
         closeLocationModal();
         buildChips();
-        CarFilters.triggerFilter(group);
+        CarFilters.triggerFilter(group, true);
     });
 
     $('#tcp-location-clear-btn').on('click', function() {
         clearFilter('location_radius');
         closeLocationModal();
         buildChips();
-        CarFilters.triggerFilter(group);
+        CarFilters.triggerFilter(group, true);
     });
 
     // Rebuild chips whenever filters update
@@ -1398,6 +1420,7 @@ get_header();
         }
         buildChips();
         closeModal();
+        watchForNextPage();
     });
 
     // Also rebuild chips when state changes (before AJAX completes)
@@ -1479,97 +1502,203 @@ get_header();
     });
 
     /* ── AJAX pagination ── */
-    function loadPage(page, opts) {
-        opts = opts || {};
-        if (pageRequest) pageRequest.abort();
-        var filterData = (window.CarFilters && CarFilters.getFilterData)
-            ? CarFilters.getFilterData(group)
-            : {};
-        var listingAtts = $container.data('atts') || {};
-        var params = (opts.url || new URL(window.location.href)).searchParams;
+    function getPageNumber(url) {
+        if (url.origin !== browseUrl.origin) return 0;
+        var lastSegment = url.pathname.replace(/\/$/, '').split('/').pop();
+        var page = url.pathname === browseUrl.pathname ? 1 : Number(lastSegment);
+        return Number.isSafeInteger(page) && page > 0 &&
+            paginationUrl(page, url).pathname === url.pathname ? page : 0;
+    }
+
+    function pageRequestData(page, url) {
+        var params = url.searchParams;
         var radius = parseInt(params.get('loc_radius'), 10);
-
-        $wrapper.removeClass('car-listings-loading-cleared').addClass('car-listings-loading');
-        var loadingWatchdog = window.setTimeout(function() {
-            if ($wrapper.hasClass('car-listings-loading')) {
-                console.error('[AutoAgora cars template] loading watchdog cleared stuck state', { page: page });
-                $wrapper.removeClass('car-listings-loading').addClass('car-listings-loading-cleared');
-            }
-        }, 20000);
-        console.info('[AutoAgora cars template] ajax start', {
+        return $.extend({}, CarFilters.getFilterData(group), {
+            action: 'car_filters_filter_listings',
+            nonce: carFiltersConfig.nonce,
+            response_format: 'json',
             page: page,
-            filters: filterData,
-            listingAtts: listingAtts,
-            locationActive: locationState.active
+            listing_atts: JSON.stringify($container.data('atts') || {}),
+            location_lat: params.get('loc_lat') || '',
+            location_lng: params.get('loc_lng') || '',
+            location_radius_km: radius >= 1 ? Math.min(200, radius) : 25
         });
+    }
 
-        pageRequest = $.ajax({
+    function pageKey(url, requestData) {
+        if (favoriteChanged) return null;
+        var params = new URLSearchParams(url.search);
+        params.sort();
+        return JSON.stringify([url.pathname, params.toString(), requestData]);
+    }
+
+    function readCachedPage(key) {
+        var entry = pageCache.get(key);
+        if (!entry || Date.now() >= entry.expires) {
+            pageCache.delete(key);
+            return null;
+        }
+        // Keep recently used results when the cache is full.
+        pageCache.delete(key);
+        pageCache.set(key, entry);
+        return entry.response;
+    }
+
+    function cachePage(key, response) {
+        if (!key || favoriteChanged || document.visibilityState === 'hidden') return;
+        pageCache.delete(key);
+        pageCache.set(key, { response: response, expires: Date.now() + pageCacheLifetime });
+        if (pageCache.size > maxCachedPages) {
+            pageCache.delete(pageCache.keys().next().value);
+        }
+    }
+
+    function requestPage(data) {
+        return $.ajax({
             url: carFiltersConfig.ajaxUrl,
             type: 'POST',
             timeout: 15000,
             autoagoraCarsPage: true,
-            data: $.extend({
-                action: 'car_filters_filter_listings',
-                nonce: carFiltersConfig.nonce,
-                response_format: 'json',
-                page: page,
-                listing_atts: JSON.stringify(listingAtts),
-                location_lat: params.get('loc_lat') || '',
-                location_lng: params.get('loc_lng') || '',
-                location_radius_km: radius >= 1 ? Math.min(200, radius) : 25
-            }, filterData),
-            success: function(response) {
-                console.info('[AutoAgora cars template] ajax response', response);
-                if (response && response.success && response.data && Number(response.data.current_page) === page) {
-                    try {
-                        if (response.data.cards && window.carListingCardsRender) {
-                            window.carListingCardsRender.renderInto($wrapper[0], response.data.cards);
-                        } else if (response.data.html) {
-                            $wrapper.html(response.data.html);
-                        } else {
-                            throw new Error('Missing listings in pagination response');
-                        }
-                    } catch (renderError) {
-                        console.error('[AutoAgora cars template] render error', renderError);
-                        if (opts.url) {
-                            window.location.assign(opts.url.href);
-                            return;
-                        }
-                        $wrapper.html('<p class="car-listings-no-results">' + escapeHtml(t('Unable to render listings. Please refresh the page.')) + '</p>');
-                    }
-                    $container.data('page', response.data.current_page);
-                    $container.data('max-pages', response.data.max_pages);
-                    if (response.data.found_posts !== undefined) {
-                        updateResultsCount(response.data.found_posts);
-                    }
-                    if (opts.url) commitResultsUrl(opts.url, false);
-                    updatePagination(response.data.pagination_html);
-                    if (opts.scroll !== false) {
-                        window.scrollTo(0, 0);
-                    }
-                } else if (opts.url) {
-                    window.location.assign(opts.url.href);
-                }
-            },
-            error: function(xhr, status, error) {
-                if (status === 'abort') return;
-                console.error('[AutoAgora cars template] ajax error', {
-                    status: status,
-                    error: error,
-                    responseText: xhr && xhr.responseText ? xhr.responseText.slice(0, 800) : ''
-                });
-                if (opts.url) {
-                    window.location.assign(opts.url.href);
-                    return;
-                }
-                $wrapper.html('<p class="car-listings-no-results">' + escapeHtml(t('Unable to load listings. Please refresh the page.')) + '</p>');
-            },
-            complete: function() {
-                pageRequest = null;
-                window.clearTimeout(loadingWatchdog);
-                $wrapper.removeClass('car-listings-loading');
-                console.info('[AutoAgora cars template] ajax complete', { page: page });
+            data: data
+        });
+    }
+
+    function isPageResponse(response, page) {
+        var data = response && response.success && response.data;
+        return data && Number(data.current_page) === page &&
+            (Array.isArray(data.cards) || typeof data.html === 'string');
+    }
+
+    function displayPage(response, opts) {
+        var data = response.data;
+        try {
+            if (Array.isArray(data.cards) && window.carListingCardsRender) {
+                window.carListingCardsRender.renderInto($wrapper[0], data.cards);
+            } else if (typeof data.html === 'string') {
+                $wrapper.html(data.html);
+            } else {
+                throw new Error('Missing listings renderer');
             }
+        } catch (renderError) {
+            console.error('[AutoAgora cars template] render error', renderError);
+            return false;
+        }
+        $container.data('page', data.current_page);
+        $container.data('max-pages', data.max_pages);
+        if (data.found_posts !== undefined) updateResultsCount(data.found_posts);
+        if (opts.url) commitResultsUrl(opts.url, false);
+        updatePagination(data.pagination_html);
+        if (opts.scroll !== false) window.scrollTo(0, 0);
+        watchForNextPage();
+        return true;
+    }
+
+    function cancelPrefetch() {
+        var pending = nextPagePrefetch;
+        nextPagePrefetch = null;
+        if (pending) pending.xhr.abort();
+    }
+
+    function prefetchNextPage() {
+        var connection = window.navigator.connection;
+        if (favoriteChanged || pageLoad || nextPagePrefetch || document.visibilityState === 'hidden' ||
+            (connection && (connection.saveData || ['slow-2g', '2g', '3g'].includes(connection.effectiveType)))) {
+            return;
+        }
+
+        var link = $pagination.find('a.next.page-numbers[href]')[0];
+        if (!link) return;
+        var url = new URL(link.href);
+        var page = getPageNumber(url);
+        if (!page || !canLoadPage(url) || CarFilters.debounceTimers[group]) return;
+
+        var data = pageRequestData(page, url);
+        var key = pageKey(url, data);
+        if (readCachedPage(key)) return;
+
+        var pending = { key: key, xhr: requestPage(data) };
+        nextPagePrefetch = pending;
+        pending.xhr.done(function(response) {
+            if (nextPagePrefetch === pending && isPageResponse(response, page)) cachePage(key, response);
+        }).always(function() {
+            if (nextPagePrefetch === pending) nextPagePrefetch = null;
+        });
+    }
+
+    function watchForNextPage() {
+        if (!window.IntersectionObserver || favoriteChanged) return;
+        if (!nextPageObserver) {
+            nextPageObserver = new window.IntersectionObserver(function(entries) {
+                if (entries.some(function(entry) { return entry.isIntersecting; })) prefetchNextPage();
+            }, { rootMargin: '600px 0px' });
+        }
+        nextPageObserver.disconnect();
+        nextPageObserver.observe($pagination[0]);
+    }
+
+    function finishPageLoad() {
+        if (!pageLoad) return;
+        window.clearTimeout(pageLoad.timer);
+        pageLoad = null;
+        $wrapper.removeClass('car-listings-loading').removeAttr('aria-busy');
+        $pageStatus.text('');
+    }
+
+    function cancelPageLoad() {
+        var old = pageLoad;
+        finishPageLoad();
+        if (old) old.xhr.abort();
+    }
+
+    function loadPage(page, opts) {
+        var data = pageRequestData(page, opts.url || new URL(window.location.href));
+        var key = opts.url ? pageKey(opts.url, data) : null;
+        if (pageLoad && key && pageLoad.key === key) return;
+        cancelPageLoad();
+
+        function fallback() {
+            if (opts.url) {
+                window.location.assign(opts.url.href);
+            } else {
+                $wrapper.html('<p class="car-listings-no-results">' + escapeHtml(t('Unable to load listings. Please refresh the page.')) + '</p>');
+            }
+        }
+
+        var cached = readCachedPage(key);
+        if (cached) {
+            cancelPrefetch();
+            if (!displayPage(cached, opts)) fallback();
+            return;
+        }
+
+        var xhr;
+        if (nextPagePrefetch && key && nextPagePrefetch.key === key) {
+            xhr = nextPagePrefetch.xhr;
+            nextPagePrefetch = null;
+        } else {
+            cancelPrefetch();
+            xhr = requestPage(data);
+        }
+
+        var current = { key: key, xhr: xhr, isPagination: opts.scroll !== false };
+        pageLoad = current;
+        $wrapper.attr('aria-busy', 'true');
+        current.timer = window.setTimeout(function() {
+            $wrapper.addClass('car-listings-loading');
+            if (current.isPagination) $pageStatus.text($pageStatus.attr('data-loading-label'));
+        }, 180);
+
+        xhr.done(function(response) {
+            if (pageLoad !== current) return;
+            if (isPageResponse(response, page) && displayPage(response, opts)) {
+                cachePage(key, response);
+            } else {
+                fallback();
+            }
+        }).fail(function(request, status) {
+            if (pageLoad === current && status !== 'abort') fallback();
+        }).always(function() {
+            if (pageLoad === current) finishPageLoad();
         });
     }
 
@@ -1577,22 +1706,35 @@ get_header();
         if (e.isDefaultPrevented() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) {
             return;
         }
-
         var url = new URL(this.href);
-        var pathPage = url.pathname.replace(/\/$/, '').split('/').pop();
-        var page = url.pathname === browseUrl.pathname ? 1 : Number(pathPage);
-        if (!Number.isSafeInteger(page) || page < 1 || url.origin !== browseUrl.origin ||
-            paginationUrl(page, url).pathname !== url.pathname || !canLoadPage(url)) return;
+        var page = getPageNumber(url);
+        if (!page || (pageLoad && !pageLoad.isPagination) || !canLoadPage(url)) return;
 
         e.preventDefault();
         loadPage(page, { url: url });
+    });
+
+    $container.on('click', '.favorite-btn', function() {
+        if (!window.favoriteButtonData || !window.favoriteButtonData.is_user_logged_in) return;
+        // A pending favorite change can invalidate the saved state of any card in this tab.
+        favoriteChanged = true;
+        pageCache.clear();
+        cancelPrefetch();
+        if (nextPageObserver) nextPageObserver.disconnect();
+    });
+
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) pageCache.clear();
     });
 
     // Keep filter requests in sync with the current browse settings.
     $(document).on('ajaxSend', function(e, xhr, settings) {
         if (!settings.autoagoraCarsPage && settings.data && typeof settings.data === 'string' &&
             settings.data.indexOf('action=car_filters_filter_listings') !== -1) {
-            if (pageRequest) pageRequest.abort();
+            cancelPageLoad();
+            cancelPrefetch();
+            pageCache.clear();
+            $wrapper.addClass('car-listings-loading');
             // Re-inject updated listing_atts into the request data
             var atts = $container.data('atts') || {};
             settings.data = settings.data.replace(
@@ -1621,6 +1763,7 @@ get_header();
         if (!isNaN(initialCountText)) {
             updateClearAllButton(initialCountText);
         }
+        watchForNextPage();
     });
 
 })(jQuery);

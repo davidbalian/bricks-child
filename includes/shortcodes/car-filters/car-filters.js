@@ -355,9 +355,9 @@
         },
 
         /**
-         * Trigger AJAX filter request (debounced)
+         * Trigger a filter update, debouncing edits unless explicitly submitted.
          */
-        triggerFilter: function(group) {
+        triggerFilter: function(group, immediate) {
             var self = this;
             var state = this.getState(group);
 
@@ -366,8 +366,8 @@
                 clearTimeout(this.debounceTimers[group]);
             }
 
-            // Debounce AJAX requests
-            this.debounceTimers[group] = setTimeout(function() {
+            function applyFilters() {
+                delete self.debounceTimers[group];
                 if (state.mode === 'redirect') {
                     window.location.href = self.buildResultsUrl(group);
                 } else if (state.cityLanding) {
@@ -379,7 +379,13 @@
                     // AJAX mode - update listings
                     self.ajaxFilter(group);
                 }
-            }, 300);
+            }
+
+            if (immediate === true) {
+                applyFilters();
+            } else {
+                this.debounceTimers[group] = setTimeout(applyFilters, 300);
+            }
         },
 
         /**

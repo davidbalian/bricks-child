@@ -734,6 +734,21 @@ body {
 /* ============================================
    Pagination
    ============================================ */
+.tcp-pagination-row {
+    position: relative;
+}
+
+.tcp-pagination-status {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    margin-top: 0.5rem;
+    color: #475569;
+    font-size: 0.875rem;
+    text-align: center;
+    pointer-events: none;
+}
+
 .tcp-pagination {
     margin-top: 2rem;
     text-align: center;
@@ -789,9 +804,13 @@ body {
 /* ============================================
    Loading state
    ============================================ */
+.car-listings-wrapper[aria-busy="true"],
+.car-listings-wrapper.car-listings-loading {
+    pointer-events: none;
+}
+
 .car-listings-wrapper.car-listings-loading {
     opacity: 0.5;
-    pointer-events: none;
     transition: opacity 0.15s;
 }
 .car-listings-wrapper.car-listings-loading-cleared {
