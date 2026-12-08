@@ -676,8 +676,10 @@
     color: var(--aa-color-text);
 }
 
-#brx-content.design-guide .car-filter-dropdown-button:focus,
-#brx-content.design-guide .car-filter-dropdown.open .car-filter-dropdown-button {
+#brx-content.design-guide :is(input:not(.car-filter-dropdown-search), select, textarea):focus,
+#brx-content.design-guide .car-filter-dropdown-button:is(:focus, [aria-expanded="true"]) {
+    outline: 1px solid var(--aa-color-focus) !important;
+    outline-offset: -1px;
     box-shadow: none;
 }
 
@@ -687,7 +689,6 @@
 #brx-content.design-guide :is(.car-filter-input, input[type="search"], .car-filter-dropdown-search) {
     padding: 4px var(--aa-input-inline-inset) !important;
     border: 0 !important;
-    border-radius: var(--aa-radius-detail) !important;
     background-color: var(--aa-color-surface-muted) !important;
     color: var(--aa-color-text) !important;
     transition: background-color 150ms ease;
@@ -706,9 +707,14 @@
     background-color: var(--aa-color-border) !important;
 }
 
-#brx-content.design-guide :is(.car-filter-input, .car-filter-dropdown-search):focus-visible {
-    outline: 2px solid var(--aa-color-focus) !important;
-    outline-offset: -2px;
+#brx-content.design-guide .car-filter-dropdown-search {
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+#brx-content.design-guide .car-filter-dropdown-menu .car-filter-dropdown-option:focus-visible {
+    outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
