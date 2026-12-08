@@ -28,84 +28,237 @@
         revealSelected();
     }
 
-    const grid = document.querySelector('[data-dealer-archive-grid]');
-    const tail = document.querySelector('[data-dealer-archive-tail]');
-    const trigger = tail?.querySelector('[data-dealer-archive-trigger]');
-    const next = tail?.querySelector('[data-dealer-archive-next]');
-    const error = tail?.querySelector('[data-dealer-archive-error]');
-    const announcement = tail?.querySelector('[data-dealer-archive-announcement]');
-    if (!grid || !trigger || !next || !error || !announcement || !window.IntersectionObserver) return;
+    const directory = document.getElementById('dealership-results');
+    const grid = directory?.querySelector('[data-dealer-archive-grid]');
+    const pagination = directory?.querySelector('[data-dealer-archive-pagination]');
+    const heading = directory?.querySelector('#dealership-results-title');
+    const count = directory?.querySelector('[data-dealer-archive-count]');
+    const status = directory?.querySelector('[data-dealer-archive-status]');
+    if (!grid || !pagination || !heading || !count || !status || !window.fetch || !window.AbortController) return;
 
-    const nav = next.closest('nav');
-    const hasPrevious = Boolean(nav.querySelector('[data-dealer-archive-previous]'));
-    const seen = new Set(Array.from(grid.children, card => card.dataset.dealerId));
-    const numbers = new Intl.NumberFormat(document.documentElement.lang || undefined);
-    next.hidden = true;
-    nav.hidden = !hasPrevious;
+    const archive = new URL(window.location.href);
+    const cache = new Map();
+    const cacheLifetime = 30000;
+    const initialExpiry = Date.now() + cacheLifetime;
+    const city = directory.dataset.directoryCity;
+    let displayedPage = Number(directory.dataset.directoryPage);
+    let initialPage = true;
+    let prefetch;
+    let active;
 
-    const mobile = window.matchMedia('(max-width: 840px)').matches;
-    const distance = mobile ? Math.max(1000, window.innerHeight) : 560;
-    const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) loadNext();
-    }, { rootMargin: `0px 0px ${distance}px 0px` });
-    observer.observe(trigger);
+    const observer = window.IntersectionObserver && new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) prefetchNext();
+    }, { rootMargin: '600px 0px' });
+    watchForNextPage();
 
-    async function loadNext() {
-        observer.unobserve(trigger);
-        if (grid.hasAttribute('aria-busy')) return;
-        grid.setAttribute('aria-busy', 'true');
+    function getPage(url) {
+        if (url.origin !== archive.origin || url.pathname !== archive.pathname || url.searchParams.has('dealer-feed') ||
+            (url.searchParams.get('city') || '') !== city) {
+            return 0;
+        }
+        const page = Number(url.searchParams.get('dealer-page') ?? 1);
+        return Number.isSafeInteger(page) && page > 0 ? page : 0;
+    }
 
-        const feed = next.dataset.dealerArchiveNext;
+    function cachedPage(key) {
+        const entry = cache.get(key);
+        cache.delete(key);
+        if (!entry || entry.expires <= Date.now()) return null;
+
+        cache.set(key, entry);
+        return entry.data;
+    }
+
+    function rememberPage(key, data, expires = Date.now() + cacheLifetime) {
+        if (document.visibilityState === 'hidden' || expires <= Date.now()) return;
+        cache.delete(key);
+        cache.set(key, { data, expires });
+        if (cache.size > 4) cache.delete(cache.keys().next().value);
+    }
+
+    function requestPage(url, page) {
+        const feed = new URL(url);
+        feed.hash = '';
+        feed.searchParams.set('dealer-feed', '1');
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 12000);
-        const progress = window.setTimeout(() => {
-            announcement.textContent = tail.dataset.loading;
-        }, 250);
-
-        try {
-            const response = await fetch(feed, {
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json' },
-                signal: controller.signal,
-            });
+        const promise = fetch(feed, {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+        }).then(async (response) => {
             if (!response.ok) throw new Error('Directory unavailable');
             const { success, data } = await response.json();
-            if (!success || typeof data?.html !== 'string' || typeof data.nextFeed !== 'string'
-                || data.nextFeed === feed || typeof data.nextPage !== 'string'
-                || Boolean(data.nextFeed) !== Boolean(data.nextPage)) {
+            if (!success || data?.page !== page || typeof data.html !== 'string' ||
+                typeof data.pagination !== 'string' || typeof data.countLabel !== 'string') {
                 throw new Error('Invalid directory response');
             }
+            return data;
+        }).finally(() => window.clearTimeout(timeout));
+        return { page, controller, promise };
+    }
 
-            const template = document.createElement('template');
-            template.innerHTML = data.html;
-            const batch = document.createDocumentFragment();
-            for (const card of template.content.querySelectorAll('li[data-dealer-id]')) {
-                if (seen.has(card.dataset.dealerId)) continue;
-                seen.add(card.dataset.dealerId);
-                batch.append(card);
-            }
-            const added = batch.childElementCount;
-            grid.append(batch);
-            announcement.textContent = added ? tail.dataset.loaded.replace('%s', numbers.format(added)) : '';
+    function cancelPrefetch() {
+        const pending = prefetch;
+        prefetch = null;
+        pending?.controller.abort();
+    }
 
-            if (data.nextFeed) {
-                next.dataset.dealerArchiveNext = data.nextFeed;
-                next.href = data.nextPage + '#dealership-results';
-                observer.observe(trigger);
-            } else {
-                observer.disconnect();
-            }
-        } catch {
-            observer.disconnect();
-            announcement.textContent = '';
-            error.textContent = tail.dataset.unavailable;
-            error.hidden = false;
-            next.hidden = false;
-            nav.hidden = false;
-        } finally {
-            window.clearTimeout(timeout);
-            window.clearTimeout(progress);
-            grid.removeAttribute('aria-busy');
+    function prefetchNext() {
+        const connection = navigator.connection;
+        if (active || prefetch || document.visibilityState === 'hidden' ||
+            (connection && (connection.saveData || ['slow-2g', '2g', '3g'].includes(connection.effectiveType)))) {
+            return;
+        }
+
+        const next = pagination.querySelector('a.next.page-numbers');
+        if (!next) return;
+        const url = new URL(next.href);
+        const page = getPage(url);
+        if (!page || cachedPage(page)) return;
+
+        const pending = requestPage(url, page);
+        prefetch = pending;
+        pending.promise.then((data) => {
+            if (prefetch === pending) rememberPage(page, data);
+        }).catch(() => {
+            // A speculative request must never show an error or change navigation.
+        }).finally(() => {
+            if (prefetch === pending) prefetch = null;
+        });
+    }
+
+    function watchForNextPage() {
+        observer?.disconnect();
+        if (pagination.querySelector('a.next.page-numbers')) observer?.observe(pagination);
+    }
+
+    function displayPage(data, url, traversal, keyboard) {
+        const template = document.createElement('template');
+        template.innerHTML = data.html;
+        if (!template.content.querySelector('li[data-dealer-id]')) throw new Error('Missing dealership cards');
+
+        // Bricks rewrites fragment images. Restore the native responsive sources
+        // because its initial scan cannot see the newly inserted dealership cards.
+        for (const image of template.content.querySelectorAll('img.bricks-lazy-hidden[data-src]')) {
+            if (image.dataset.sizes) image.sizes = image.dataset.sizes;
+            if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+            image.src = image.dataset.src;
+            image.removeAttribute('data-src');
+            image.removeAttribute('data-srcset');
+            image.removeAttribute('data-sizes');
+            image.removeAttribute('data-type');
+            image.classList.remove('bricks-lazy-hidden');
+        }
+
+        if (initialPage) {
+            rememberPage(displayedPage, {
+                html: grid.innerHTML,
+                pagination: pagination.innerHTML,
+                page: displayedPage,
+                countLabel: count.textContent,
+            }, initialExpiry);
+            initialPage = false;
+        }
+        if (!traversal) window.history.pushState(null, '', url.href);
+
+        grid.replaceChildren(template.content);
+        pagination.innerHTML = data.pagination;
+        count.textContent = data.countLabel;
+        directory.dataset.directoryPage = data.page;
+        displayedPage = data.page;
+        watchForNextPage();
+        if (!traversal) {
+            directory.scrollIntoView({ block: 'start' });
+            if (keyboard) heading.focus({ preventScroll: true });
         }
     }
+
+    function finishLoading(request) {
+        if (active !== request) return;
+        active = null;
+        window.clearTimeout(request.loadingTimer);
+        grid.removeAttribute('aria-busy');
+        status.textContent = '';
+    }
+
+    async function navigate(url, page, traversal = false, keyboard = false) {
+        if (active?.page === page) return;
+        if (active) {
+            const previous = active;
+            finishLoading(previous);
+            previous.controller.abort();
+        }
+        const cached = cachedPage(page);
+        if (cached) {
+            cancelPrefetch();
+            try {
+                displayPage(cached, url, traversal, keyboard);
+            } catch {
+                if (traversal) window.location.reload();
+                else window.location.assign(url.href);
+            }
+            return;
+        }
+
+        let request;
+        if (prefetch?.page === page) {
+            request = prefetch;
+            prefetch = null;
+        } else {
+            cancelPrefetch();
+            request = requestPage(url, page);
+        }
+        active = request;
+        grid.setAttribute('aria-busy', 'true');
+        request.loadingTimer = window.setTimeout(() => {
+            status.textContent = status.dataset.loadingLabel;
+        }, 180);
+
+        try {
+            const data = await request.promise;
+            if (active !== request) return;
+            displayPage(data, url, traversal, keyboard);
+            rememberPage(page, data);
+        } catch {
+            if (active !== request) return;
+            if (traversal) window.location.reload();
+            else window.location.assign(url.href);
+        } finally {
+            finishLoading(request);
+        }
+    }
+
+    pagination.addEventListener('click', (event) => {
+        const link = event.target.closest('a.page-numbers');
+        if (!link || event.defaultPrevented || event.button > 0 || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const url = new URL(link.href);
+        const page = getPage(url);
+        if (!page) return;
+
+        event.preventDefault();
+        void navigate(url, page, false, event.detail === 0);
+    });
+
+    window.addEventListener('popstate', () => {
+        const url = new URL(window.location.href);
+        const page = getPage(url);
+        if (page === displayedPage) {
+            if (active) {
+                const previous = active;
+                finishLoading(previous);
+                previous.controller.abort();
+            }
+            return;
+        }
+        if (page) void navigate(url, page, true);
+        else window.location.reload();
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) cache.clear();
+    });
 })();

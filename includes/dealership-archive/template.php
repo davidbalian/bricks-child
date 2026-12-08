@@ -36,24 +36,66 @@ $matches = $city === '' ? $dealers : array_values(array_filter(
 $per_page = 12;
 $total = count($matches);
 $max_page = max(1, (int) ceil($total / $per_page));
-$requested_page = isset($_GET['dealer-page']) && is_string($_GET['dealer-page']) ? absint($_GET['dealer-page']) : 1;
-$archive_page = max(1, min($max_page, $requested_page));
+$requested_page = filter_var($_GET['dealer-page'] ?? '', FILTER_VALIDATE_INT, array(
+    'options' => array('min_range' => 1),
+)) ?: 1;
+$archive_page = min($max_page, $requested_page);
+$is_feed = isset($_GET['dealer-feed']) && $_GET['dealer-feed'] === '1';
+if ($requested_page > $max_page) {
+    if ($is_feed) {
+        nocache_headers();
+        wp_send_json_error(array('message' => __('Dealership page unavailable.', 'bricks-child')), 404);
+    }
+    $last_page = $max_page > 1 ? add_query_arg('dealer-page', $max_page, $filter_url) : $filter_url;
+    wp_safe_redirect($last_page . '#dealership-results');
+    exit;
+}
+
+$pagination = '';
+if ($max_page > 1) {
+    // Keep the city from the directory URL and exclude the fragment request flag.
+    $page_link = static fn () => $filter_url;
+    add_filter('get_pagenum_link', $page_link, PHP_INT_MAX);
+    try {
+        $pagination = (string) paginate_links(array(
+            'base' => $filter_url . '%_%',
+            'format' => (wp_parse_url($filter_url, PHP_URL_QUERY) ? '&' : '?') . 'dealer-page=%#%',
+            'add_fragment' => '#dealership-results',
+            'current' => $archive_page,
+            'total' => $max_page,
+            'type' => 'list',
+            'prev_text' => __('Previous', 'bricks-child'),
+            'next_text' => __('Next', 'bricks-child'),
+        ));
+    } finally {
+        remove_filter('get_pagenum_link', $page_link, PHP_INT_MAX);
+    }
+}
+$count_label = sprintf(_n('%s dealership', '%s dealerships', $total, 'bricks-child'), number_format_i18n($total));
 $visible_dealers = array_slice($matches, ($archive_page - 1) * $per_page, $per_page);
-$next_page = $archive_page < $max_page ? add_query_arg('dealer-page', $archive_page + 1, $filter_url) : '';
-$next_feed = $next_page !== '' ? add_query_arg('dealer-feed', '1', $next_page) : '';
 $logo_manager = class_exists('UserLogoManager') ? new UserLogoManager() : null;
 
 ob_start();
 require __DIR__ . '/cards.php';
 $dealer_cards = ob_get_clean();
 
-if (isset($_GET['dealer-feed']) && $_GET['dealer-feed'] === '1') {
+if ($is_feed) {
+    // Earlier cached markup can still use the old next-page response fields.
+    $next_page = $archive_page < $max_page ? add_query_arg('dealer-page', $archive_page + 1, $filter_url) : '';
     nocache_headers();
     wp_send_json_success(array(
         'html' => $dealer_cards,
-        'nextFeed' => $next_feed,
+        'pagination' => $pagination,
+        'page' => $archive_page,
+        'countLabel' => $count_label,
+        'nextFeed' => $next_page !== '' ? add_query_arg('dealer-feed', '1', $next_page) : '',
         'nextPage' => $next_page,
     ));
+}
+
+if ($city === '' && $archive_page > 1) {
+    $canonical = add_query_arg('dealer-page', $archive_page, $archive_url);
+    add_filter('wpseo_canonical', static fn () => $canonical);
 }
 
 wp_enqueue_script('autoagora-dealership-archive', $asset_url . '/archive.js', array(), filemtime(__DIR__ . '/archive.js'), true);
@@ -76,8 +118,9 @@ get_header();
         </div>
     </section>
 
-    <section class="aa-dealer-archive__content" id="dealership-results" aria-labelledby="dealership-results-title">
-        <h2 id="dealership-results-title"><?php esc_html_e('All Dealerships', 'bricks-child'); ?></h2>
+    <section class="aa-dealer-archive__content" id="dealership-results" aria-labelledby="dealership-results-title"
+        data-directory-page="<?php echo esc_attr($archive_page); ?>" data-directory-city="<?php echo esc_attr($city); ?>">
+        <h2 id="dealership-results-title" tabindex="-1"><?php esc_html_e('All Dealerships', 'bricks-child'); ?></h2>
         <p class="aa-dealer-archive__intro">
             <?php
             printf(
@@ -99,7 +142,7 @@ get_header();
             </nav>
         </div>
 
-        <p class="aa-dealer-archive__count"><?php echo esc_html(sprintf(_n('%s dealership', '%s dealerships', $total, 'bricks-child'), number_format_i18n($total))); ?></p>
+        <p class="aa-dealer-archive__count" data-dealer-archive-count><?php echo esc_html($count_label); ?></p>
         <?php if (!$visible_dealers) : ?>
             <div class="aa-dealer-archive__empty">
                 <p><?php esc_html_e('No dealerships found in this city.', 'bricks-child'); ?></p>
@@ -110,22 +153,13 @@ get_header();
                 <?php echo $dealer_cards; // Rendered and escaped by cards.php. ?>
             </ul>
 
-            <?php if ($max_page > 1) : ?>
-                <div data-dealer-archive-tail
-                     data-loading="<?php esc_attr_e('Loading more dealerships…', 'bricks-child'); ?>"
-                     data-unavailable="<?php esc_attr_e('More dealerships couldn’t load automatically.', 'bricks-child'); ?>"
-                     data-loaded="<?php esc_attr_e('Loaded %s more dealerships.', 'bricks-child'); ?>">
-                    <div class="aa-dealer-archive__trigger" data-dealer-archive-trigger aria-hidden="true"></div>
-                    <p class="aa-dealer-archive__load-error" role="status" data-dealer-archive-error hidden></p>
-                    <span class="aa-dealer-archive__announcement" role="status" data-dealer-archive-announcement></span>
-                    <nav class="aa-dealer-archive__pagination" aria-label="<?php esc_attr_e('Dealership pages', 'bricks-child'); ?>">
-                        <?php if ($archive_page > 1) : ?>
-                            <a class="btn btn-outline-secondary" data-dealer-archive-previous href="<?php echo esc_url(($archive_page === 2 ? $filter_url : add_query_arg('dealer-page', $archive_page - 1, $filter_url)) . '#dealership-results'); ?>"><?php esc_html_e('Previous page', 'bricks-child'); ?></a>
-                        <?php endif; ?>
-                        <?php if ($next_page !== '') : ?>
-                            <a class="btn btn-outline-secondary" data-dealer-archive-next="<?php echo esc_url($next_feed); ?>" href="<?php echo esc_url($next_page . '#dealership-results'); ?>"><?php esc_html_e('Next page', 'bricks-child'); ?></a>
-                        <?php endif; ?>
+            <?php if ($pagination !== '') : ?>
+                <div class="aa-dealer-archive__pagination-row">
+                    <nav class="aa-dealer-archive__pagination" data-dealer-archive-pagination aria-label="<?php esc_attr_e('Dealership pages', 'bricks-child'); ?>">
+                        <?php echo $pagination; // Escaped by paginate_links(). ?>
                     </nav>
+                    <p class="aa-dealer-archive__pagination-status" role="status" data-dealer-archive-status
+                        data-loading-label="<?php esc_attr_e('Loading dealerships…', 'bricks-child'); ?>"></p>
                 </div>
             <?php endif; ?>
         <?php endif; ?>
