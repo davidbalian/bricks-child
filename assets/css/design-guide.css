@@ -1,0 +1,232 @@
+.design-guide {
+    --guide-ink: #172b43;
+    --guide-muted: #526274;
+    --guide-line: #dce5ed;
+    background: #f5f7fa;
+    color: var(--guide-ink);
+}
+
+.design-guide__container {
+    width: min(100% - 2rem, 1200px);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 5vw, 4.5rem) 5rem;
+}
+
+.design-guide__intro h1 {
+    margin: 0 0 .65rem;
+    color: var(--guide-ink);
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+}
+
+.design-guide__intro p {
+    max-width: 46rem;
+    color: var(--guide-muted);
+}
+
+.design-guide__index,
+.design-guide__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+
+.design-guide__index {
+    margin-block: 1.5rem 2.5rem;
+}
+
+.design-guide__index a {
+    padding: .5rem .85rem;
+    border: 1px solid var(--guide-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--guide-ink);
+    font-size: .88rem;
+}
+
+.design-guide__section {
+    margin-block: 2.5rem;
+    scroll-margin-top: 8rem;
+}
+
+.design-guide__section > h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    letter-spacing: -.025em;
+}
+
+.design-guide__grid,
+.design-guide__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+    gap: 1rem;
+}
+
+.design-guide__cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.design-guide__sample,
+.design-guide__specimen {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--guide-line);
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.design-guide__sample h3,
+.design-guide__specimen h3 {
+    margin: 0 0 .85rem;
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.design-guide__specimen :is(.aa-dealer-archive__dealer, .custom-homepage-article) {
+    height: auto;
+}
+
+.design-guide__sample .design-guide__row + h3,
+.design-guide__sample .design-guide__row + small {
+    display: block;
+    margin-top: 1rem;
+}
+
+.design-guide__sample .aag-filter-pill svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.design-guide__type-display {
+    margin: 0 0 .65rem;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 600;
+    line-height: 1.13;
+}
+
+.design-guide__type-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.design-guide__swatches {
+    display: grid;
+    gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.design-guide__swatches li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+
+.design-guide__swatches span {
+    width: 1.7rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--guide-line);
+    border-radius: .4rem;
+    background: var(--swatch);
+}
+
+.design-guide small,
+.design-guide__breadcrumb,
+.design-guide__results {
+    color: var(--guide-muted);
+    font-size: .875rem;
+}
+
+.design-guide__stack {
+    display: grid;
+    gap: .85rem;
+}
+
+.design-guide__stack label:not(.design-guide__choice),
+.design-guide__dialog > label {
+    display: grid;
+    gap: .35rem;
+    font-size: .9rem;
+}
+
+.design-guide :is(input[type="search"], input[type="email"], input[type="number"], select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.design-guide input[aria-invalid="true"] {
+    border-color: #b42330;
+}
+
+.design-guide__validation {
+    color: #b42330 !important;
+}
+
+.design-guide__choice {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+}
+
+.design-guide__stack fieldset {
+    border: 1px solid var(--guide-line);
+    border-radius: .6rem;
+}
+
+.design-guide__results {
+    justify-content: space-between;
+}
+
+.design-guide__dialog {
+    width: min(480px, calc(100% - 2rem));
+    max-height: 85dvh;
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 18px 50px rgb(23 43 67 / 25%);
+}
+
+.design-guide__dialog::backdrop {
+    background: rgb(23 43 67 / 55%);
+}
+
+.design-guide__dialog form {
+    margin-top: 1rem;
+}
+
+.design-guide__empty {
+    padding: 1rem;
+    border: 1px solid var(--guide-line);
+    border-radius: .75rem;
+    background: #f5f7fa;
+}
+
+.design-guide__empty p {
+    margin: .35rem 0;
+}
+
+.design-guide__priorities {
+    display: grid;
+    gap: .65rem;
+    padding-inline-start: 1.5rem;
+}
+
+.design-guide .ag-marketplace-buttons {
+    --tblr-btn-variant: #0d86e3;
+    --tblr-btn-variant-darken: #0b75c9;
+    --tblr-btn-variant-fg: #fff;
+    --tblr-btn-border-radius: 8px;
+}
+
+@media (max-width: 575px) {
+    .design-guide__section {
+        scroll-margin-top: 5rem;
+    }
+}
