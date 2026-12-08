@@ -588,7 +588,6 @@
     --aa-input-inline-inset: 8px;
 }
 
-#brx-content.design-guide :where(.design-guide__stack, .design-guide__results) :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea),
 #brx-content.design-guide .car-filter-dropdown-button {
     box-sizing: border-box;
     min-height: var(--aa-input-height);
@@ -598,12 +597,10 @@
     color: var(--aa-color-text);
 }
 
-#brx-content.design-guide :where(.design-guide__stack) :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea) {
-    padding: .625rem .75rem;
-    font-size: 1rem;
+#brx-content.design-guide :is(.design-guide__stack label, .design-guide__stack legend, .design-guide__select-field label) {
+    color: var(--aa-color-text);
 }
 
-#brx-content.design-guide :where(.design-guide__stack) :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="search"]), textarea):hover:not(:disabled, [readonly]),
 #brx-content.design-guide .car-filter-dropdown-button:hover:not(:disabled) {
     background-color: var(--aa-color-canvas);
 }
@@ -659,7 +656,7 @@
     color: var(--aa-color-text-muted);
 }
 
-#brx-content.design-guide input[aria-invalid="true"] { border-color: var(--aa-color-danger); }
+#brx-content.design-guide input[aria-invalid="true"] { --aa-input-outline: var(--aa-color-danger); }
 .design-guide { accent-color: var(--aa-color-selected); }
 
 #brx-content.design-guide :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
@@ -677,8 +674,9 @@
 }
 
 #brx-content.design-guide :is(input:not(.car-filter-dropdown-search), select, textarea):focus,
+#brx-content.design-guide input[aria-invalid="true"],
 #brx-content.design-guide .car-filter-dropdown-button:is(:focus, [aria-expanded="true"]) {
-    outline: 1px solid var(--aa-color-focus) !important;
+    outline: 1px solid var(--aa-input-outline, var(--aa-color-focus)) !important;
     outline-offset: -1px;
     box-shadow: none;
 }
@@ -686,24 +684,28 @@
 .design-guide :is(.car-filter-dropdown-text, .car-filter-label) { color: var(--aa-color-text); }
 .design-guide .car-filter-dropdown-button:disabled .car-filter-dropdown-text { color: var(--aa-color-text-muted); }
 
-#brx-content.design-guide :is(.car-filter-input, input[type="search"], .car-filter-dropdown-search) {
+#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea) {
+    box-sizing: border-box;
+    min-height: var(--aa-input-height) !important;
     padding: 4px var(--aa-input-inline-inset) !important;
+    margin: 0 !important;
     border: 0 !important;
     background-color: var(--aa-color-surface-muted) !important;
     color: var(--aa-color-text) !important;
+    font-size: 1rem;
     transition: background-color 150ms ease;
 }
 
-#brx-content.design-guide :is(input[type="search"], .car-filter-dropdown-search) {
-    box-sizing: border-box;
+#brx-content.design-guide input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]) {
     height: var(--aa-input-height) !important;
-    min-height: var(--aa-input-height) !important;
-    margin: 0 !important;
-    font-size: 1rem;
     line-height: calc(var(--aa-input-height) - .5rem);
 }
 
-#brx-content.design-guide :is(.car-filter-input, input[type="search"], .car-filter-dropdown-search):hover:not(:disabled, [readonly]) {
+#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea):is(:disabled, [readonly]) {
+    color: var(--aa-color-text-muted) !important;
+}
+
+#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea):hover:not(:disabled, [readonly]) {
     background-color: var(--aa-color-border) !important;
 }
 
@@ -718,7 +720,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #brx-content.design-guide :is(.car-filter-input, input[type="search"], .car-filter-dropdown-search) {
+    #brx-content.design-guide :is(input, textarea) {
         transition: none;
     }
 }
