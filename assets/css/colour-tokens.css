@@ -19,8 +19,9 @@
     --aa-color-on-action: var(--aa-color-surface);
     --aa-color-info: var(--aa-color-brand-deep);
     --aa-color-action-hover: var(--aa-color-brand-deep);
-    --aa-color-action-gradient: linear-gradient(to right, var(--aa-color-brand-deep), var(--aa-color-action));
+    --aa-color-action-gradient: linear-gradient(to bottom, var(--aa-color-action), var(--aa-color-action-hover));
     --aa-color-danger-hover: color-mix(in srgb, var(--aa-color-danger) 76%, var(--aa-color-text));
+    --aa-color-danger-gradient: linear-gradient(to bottom, var(--aa-color-danger), var(--aa-color-danger-hover));
     --aa-color-brand-subtle: color-mix(in srgb, var(--aa-color-brand) 6%, var(--aa-color-surface));
     --aa-color-success-subtle: color-mix(in srgb, var(--aa-color-success) 9%, var(--aa-color-surface));
     --aa-color-warning-subtle: color-mix(in srgb, var(--aa-color-warning) 10%, var(--aa-color-surface));
