@@ -1,0 +1,40 @@
+:root {
+    --aa-link-arrow-size: 16px;
+    --aa-link-arrow-gap: 8px;
+}
+
+/* Text links opt out only when the link itself is a button, pill, or linked surface. */
+body a[href]:not(:where(
+    .btn, .button, .bricks-button, .wp-element-button, .wp-block-button__link, [role="button"],
+    .aag-filter-pill, .tcp-quick-filter, .page-numbers, .my-listings-page-link,
+    .agw-pagination a, .dealership-author__inventory-tail nav a, .agw-sidebar .nav-link.active,
+    .design-guide__index a, .custom-homepage-brands a, .custom-homepage-article,
+    .car-card-body, .car-card-view-all-btn, .buyer-request-card-link, .aa-dealer-archive__dealer,
+    .aag-site-header__logo, .aag-mobile-dock__item--primary, [data-link-treatment="surface"]
+)):is(:hover, :focus-visible) {
+    text-decoration-line: underline !important;
+    text-underline-offset: .18em;
+}
+
+body :is(.ag-marketplace-link, .ag-link-with-arrow, .tcp-page-nav__back, .buyer-request-view-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--aa-link-arrow-gap) !important;
+}
+
+body :is(.ag-marketplace-link, .ag-link-with-arrow, .tcp-page-nav__back, .buyer-request-view-link) > svg {
+    display: block;
+    flex: none;
+    inline-size: var(--aa-link-arrow-size);
+    block-size: var(--aa-link-arrow-size);
+}
+
+body .buyer-request-card:is(:hover, :focus-within) .buyer-request-view-link > svg {
+    transform: none;
+}
+
+body :is(.custom-homepage-article, .buyer-request-card-link):is(:hover, :focus-visible) .ag-link-label {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}

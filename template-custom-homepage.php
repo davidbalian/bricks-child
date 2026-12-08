@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 $theme_uri = get_stylesheet_directory_uri();
+require_once get_stylesheet_directory() . '/includes/marketplace-design/link-icons.php';
 $homepage_css = '/assets/css/custom-homepage.css';
 
 wp_enqueue_style(
@@ -101,8 +102,8 @@ get_header();
                     <h1 id="custom-homepage-title"><?php esc_html_e('Find your next car in Cyprus', 'bricks-child'); ?></h1>
                     <?php echo do_shortcode('[car_filters filters="make,model,price,mileage" mode="redirect" layout="vertical" group="homepage"]'); ?>
                     <div class="custom-homepage-search-links">
-                        <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all cars and filters', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
-                        <a href="<?php echo esc_url($sell_url); ?>"><?php esc_html_e('Sell your car', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                        <a class="ag-link-with-arrow" href="<?php echo esc_url($cars_url); ?>"><span><?php esc_html_e('Browse all cars and filters', 'bricks-child'); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
+                        <a class="ag-link-with-arrow" href="<?php echo esc_url($sell_url); ?>"><span><?php esc_html_e('Sell your car', 'bricks-child'); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
                     </div>
                 </div>
                 <div class="custom-homepage-hero-media">
@@ -127,7 +128,7 @@ get_header();
                         src="<?php echo esc_url($theme_uri . '/assets/svg/regular/' . $service['icon'] . '.svg'); ?>">
                     <h3><?php echo esc_html($service['title']); ?></h3>
                     <p><?php echo esc_html($service['description']); ?></p>
-                    <a href="<?php echo esc_url($service['url']); ?>"><?php echo esc_html($service['link']); ?> <span aria-hidden="true">→</span></a>
+                    <a class="ag-link-with-arrow" href="<?php echo esc_url($service['url']); ?>"><span><?php echo esc_html($service['link']); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -136,7 +137,7 @@ get_header();
     <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-brand-title">
         <div class="custom-homepage-section-heading">
             <h2 id="homepage-brand-title"><?php esc_html_e('Browse by brand', 'bricks-child'); ?></h2>
-            <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('View all cars', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+            <a class="ag-link-with-arrow" href="<?php echo esc_url($cars_url); ?>"><span><?php esc_html_e('View all cars', 'bricks-child'); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
         </div>
         <ul class="custom-homepage-brands">
             <?php foreach ($brands as $slug => $name) : ?>
@@ -156,7 +157,7 @@ get_header();
         <div class="custom-homepage-container">
             <div class="custom-homepage-section-heading">
                 <h2 id="homepage-latest-title"><?php esc_html_e('Latest cars', 'bricks-child'); ?></h2>
-                <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all listings', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                <a class="ag-link-with-arrow" href="<?php echo esc_url($cars_url); ?>"><span><?php esc_html_e('Browse all listings', 'bricks-child'); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
             </div>
             <?php
             $listing_args = array(
@@ -205,7 +206,7 @@ get_header();
     <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-advice-title">
         <div class="custom-homepage-section-heading">
             <h2 id="homepage-advice-title"><?php esc_html_e('Car buying advice', 'bricks-child'); ?></h2>
-            <a href="<?php echo esc_url($blog_url); ?>"><?php esc_html_e('Read the blog', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+            <a class="ag-link-with-arrow" href="<?php echo esc_url($blog_url); ?>"><span><?php esc_html_e('Read the blog', 'bricks-child'); ?></span><?php echo autoagora_link_arrow_svg(); ?></a>
         </div>
         <?php if ($articles->have_posts()) : ?>
             <div class="custom-homepage-articles">
@@ -222,9 +223,9 @@ get_header();
                                 ));
                                 ?>
                             </div>
-                            <div class="custom-homepage-article-body">
-                                <h3><?php echo esc_html(get_the_title($article)); ?></h3>
-                                <span aria-hidden="true">→</span>
+                            <div class="custom-homepage-article-body ag-link-with-arrow">
+                                <h3 class="ag-link-label"><?php echo esc_html(get_the_title($article)); ?></h3>
+                                <?php echo autoagora_link_arrow_svg(); ?>
                             </div>
                         </a>
                     </article>

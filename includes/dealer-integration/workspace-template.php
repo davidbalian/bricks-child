@@ -30,6 +30,8 @@ foreach ($state['dealers'] as $dealer) {
 <link rel="stylesheet" href="<?php echo esc_url($assets . 'button-kit/buttons.css?v=' . filemtime(__DIR__ . '/assets/button-kit/buttons.css')); ?>">
 <?php $paginationStyles = '/includes/marketplace-design/pagination.css'; ?>
 <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_directory_uri() . $paginationStyles . '?v=' . filemtime(get_stylesheet_directory() . $paginationStyles)); ?>">
+<?php $linkStyles = '/assets/css/marketplace-links.css'; ?>
+<link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_directory_uri() . $linkStyles . '?v=' . filemtime(get_stylesheet_directory() . $linkStyles)); ?>">
 <style>@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/builder/Inter.woff2'); ?>) format('woff2')}</style>
 <script src="<?php echo esc_url($assets . 'workspace.js?v=' . filemtime(__DIR__ . '/assets/workspace.js')); ?>" defer></script></head>
 <body class="agw ag-buttons">

@@ -17,6 +17,8 @@ $form = static function (string $operation) use ($csrf): void {
 <link rel="stylesheet" href="<?php echo esc_url($assets . 'workspace.css?v=' . filemtime(__DIR__ . '/assets/workspace.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url($assets . 'button-kit/buttons.css?v=' . filemtime(__DIR__ . '/assets/button-kit/buttons.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url($assets . 'connect.css?v=' . filemtime(__DIR__ . '/assets/connect.css')); ?>">
+<?php $linkStyles = '/assets/css/marketplace-links.css'; ?>
+<link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_directory_uri() . $linkStyles . '?v=' . filemtime(get_stylesheet_directory() . $linkStyles)); ?>">
 <style>@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/builder/Inter.woff2'); ?>) format('woff2')}</style>
 <?php if (Signup::ready() && !Signup::testing() && $stage === 'signup_phone') : ?><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><?php endif; ?>
 </head><body class="agw agw-signin ag-buttons ag-connect"><main class="agw-login-shell">

@@ -3,6 +3,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/link-icons.php';
+
 function autoagora_marketplace_components(): void
 {
     $base = defined('AUTOAGORA_MARKETPLACE_ASSET_URL')
@@ -20,7 +22,7 @@ function autoagora_marketplace_arrow_link(string $url, string $label, bool $new_
 {
     return '<a class="ag-marketplace-link" href="' . esc_url($url) . '"'
         . ($new_tab ? ' target="_blank" rel="noopener noreferrer"' : '')
-        . '><span>' . esc_html($label) . '</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>';
+        . '><span>' . esc_html($label) . '</span>' . autoagora_link_arrow_svg() . '</a>';
 }
 
 function autoagora_marketplace_verified_badge(): string

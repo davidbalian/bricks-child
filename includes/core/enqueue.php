@@ -29,6 +29,8 @@ function bricks_child_enqueue_styles() {
     }
 
     wp_enqueue_style( 'bricks-child-theme-css', get_stylesheet_directory_uri() . '/style.css', $child_css_deps, filemtime( get_stylesheet_directory() . '/style.css' ), 'all' );
+    $link_styles = '/assets/css/marketplace-links.css';
+    wp_enqueue_style( 'autoagora-marketplace-links', get_stylesheet_directory_uri() . $link_styles, array( 'bricks-child-theme-css' ), filemtime( get_stylesheet_directory() . $link_styles ) );
     $pagination_styles = '/includes/marketplace-design/pagination.css';
     wp_enqueue_style( 'autoagora-pagination', get_stylesheet_directory_uri() . $pagination_styles, array( 'bricks-child-theme-css' ), filemtime( get_stylesheet_directory() . $pagination_styles ) );
 

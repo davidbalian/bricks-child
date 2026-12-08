@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+require_once get_stylesheet_directory() . '/includes/marketplace-design/link-icons.php';
+
 get_header(); ?>
 
 <div class="bricks-container">
@@ -135,8 +137,8 @@ get_header(); ?>
                                     </div>
                                 </div>
                                 <div class="buyer-request-view-link">
-                                    <?php esc_html_e( 'View Details', 'bricks-child' ); ?>
-                                    <?php echo get_svg_icon('arrow-right'); ?>
+                                    <span class="ag-link-label"><?php esc_html_e( 'View Details', 'bricks-child' ); ?></span>
+                                    <?php echo autoagora_link_arrow_svg(); ?>
                                 </div>
                             </div>
                         </a>

@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once get_stylesheet_directory() . '/includes/marketplace-design/link-icons.php';
+
 // Google Maps: loaded on first Location modal open via autoagora-car-browse-maps-loader (see includes/core/car-browse-assets.php).
 
 /**
@@ -362,7 +364,7 @@ get_header();
 <div class="tcp-main">
 	<div class="tcp-results-toolbar">
 		<h1 class="tcp-page-heading"><a class="tcp-page-nav__back" href="<?php echo esc_url( autoagora_localized_page_url() ); ?>" data-tcp-back aria-label="<?php esc_attr_e( 'Go back · Used Cars for Sale in Cyprus', 'bricks-child' ); ?>">
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+			<?php echo autoagora_link_arrow_svg(true); ?>
 			<span><?php esc_html_e('Used Cars for Sale in Cyprus', 'bricks-child'); ?></span>
 		</a></h1>
 		<p class="tcp-results-count" id="tcp-results-count">

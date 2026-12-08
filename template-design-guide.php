@@ -17,6 +17,7 @@ if (wp_parse_url(home_url(), PHP_URL_HOST) !== 'staging7.autoagora.cy') {
 
 $theme_dir = get_stylesheet_directory();
 $theme_uri = get_stylesheet_directory_uri();
+require_once $theme_dir . '/includes/marketplace-design/link-icons.php';
 
 $cars_preview = '/autoagora-staging-cars-filter-design';
 $dealer_preview = '/autoagora-staging-dealership-archive';
@@ -285,7 +286,7 @@ get_header();
                     <div class="design-guide__stack design-guide__button-links">
                         <a href="<?php echo esc_url($cars_url); ?>">Used Cars</a>
                         <?php echo autoagora_marketplace_arrow_link($dealers_url, 'Browse dealerships'); ?>
-                        <a class="design-guide__breadcrumb" href="<?php echo esc_url($cars_url); ?>"><span aria-hidden="true">←</span> Used Cars for Sale in Cyprus</a>
+                        <a class="design-guide__breadcrumb ag-link-with-arrow" href="<?php echo esc_url($cars_url); ?>"><?php echo autoagora_link_arrow_svg(true); ?><span>Used Cars for Sale in Cyprus</span></a>
                     </div>
                 </div>
             </div>
@@ -445,7 +446,7 @@ get_header();
                                 <div class="buyer-request-price"><span class="buyer-request-price-label">Up to</span> <strong class="buyer-request-price-amount">€12,000</strong></div>
                             </div>
                             <div class="buyer-request-description">Automatic, with service history and under 100,000 km.</div>
-                            <div class="buyer-request-card-footer"><span>Today</span><span class="buyer-request-view-link">View request →</span></div>
+                            <div class="buyer-request-card-footer"><span>Today</span><span class="buyer-request-view-link"><span class="ag-link-label">View request</span><?php echo autoagora_link_arrow_svg(); ?></span></div>
                         </a>
                     </article>
                 </div>
@@ -459,7 +460,7 @@ get_header();
                                 <img src="<?php echo esc_url($hero_image); ?>" alt="" loading="lazy" decoding="async">
                             <?php endif; ?>
                         </div>
-                        <div class="custom-homepage-article-body"><strong><?php echo esc_html($guide ? get_the_title($guide) : 'What to check when buying a used car'); ?></strong><span aria-hidden="true">→</span></div>
+                        <div class="custom-homepage-article-body ag-link-with-arrow"><strong class="ag-link-label"><?php echo esc_html($guide ? get_the_title($guide) : 'What to check when buying a used car'); ?></strong><?php echo autoagora_link_arrow_svg(); ?></div>
                     </a>
                 </div>
                 <div class="design-guide__specimen" id="profile-card">
