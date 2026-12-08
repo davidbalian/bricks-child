@@ -658,7 +658,6 @@
     color: var(--aa-color-text-muted);
 }
 
-#brx-content.design-guide input[aria-invalid="true"] { --aa-input-outline: var(--aa-color-danger); }
 .design-guide { accent-color: var(--aa-color-selected); }
 
 #brx-content.design-guide :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
@@ -675,12 +674,19 @@
     color: var(--aa-color-text);
 }
 
-#brx-content.design-guide :is(input:not(.car-filter-dropdown-search), select, textarea):focus,
-#brx-content.design-guide input[aria-invalid="true"],
+#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [aria-invalid="true"]), select, textarea):focus,
 #brx-content.design-guide .car-filter-dropdown-button:is(:focus, [aria-expanded="true"]) {
-    outline: 1px solid var(--aa-input-outline, var(--aa-color-focus)) !important;
-    outline-offset: -1px;
+    outline: none !important;
     box-shadow: none;
+}
+
+#brx-content.design-guide .car-filter-dropdown-button:is(:focus, [aria-expanded="true"]) {
+    background-color: var(--aa-color-canvas);
+}
+
+#brx-content.design-guide input[aria-invalid="true"] {
+    outline: 1px solid var(--aa-color-danger) !important;
+    outline-offset: -1px;
 }
 
 .design-guide :is(.car-filter-dropdown-text, .car-filter-label) { color: var(--aa-color-text); }
@@ -707,7 +713,7 @@
     color: var(--aa-color-text-muted) !important;
 }
 
-#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea):hover:not(:disabled, [readonly]) {
+#brx-content.design-guide :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea):is(:hover, :focus:not(.car-filter-dropdown-search)):not(:disabled, [readonly]) {
     background-color: var(--aa-color-border) !important;
 }
 
