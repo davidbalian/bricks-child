@@ -1,6 +1,13 @@
 :root {
     --aa-link-arrow-size: 16px;
     --aa-link-arrow-gap: 8px;
+    --aa-link-underline-thickness: 1.5px;
+}
+
+/* Some components underline the label inside the link instead of the link itself. */
+body a[href]:is(:hover, :focus-visible),
+body a[href]:is(:hover, :focus-visible) :where(*) {
+    text-decoration-thickness: var(--aa-link-underline-thickness) !important;
 }
 
 /* Text links opt out only when the link itself is a button, pill, or linked surface. */
