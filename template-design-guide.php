@@ -167,8 +167,7 @@ get_header();
                     array('Surface', 'surface', 'Cards, inputs, menus and dialogs.'),
                     array('Canvas', 'canvas', 'Page backgrounds and quiet controls.'),
                     array('Muted surface', 'surface-muted', 'Hover, disabled fields and loading placeholders.'),
-                    array('Border', 'border', 'Card edges and dividers.'),
-                    array('Control border', 'control-border', 'Input and outline control boundaries.'),
+                    array('Border', 'border', 'Cards, inputs, secondary buttons and dividers.'),
                 ),
                 'Status' => array(
                     array('Success', 'success', 'Verification, success and positive price signals.'),
@@ -238,7 +237,7 @@ get_header();
                 <div class="design-guide__sample" id="button-sizes">
                     <h3>Marketplace button kit</h3>
                     <dl class="design-guide__button-sizes">
-                        <?php foreach (array('Large' => 'btn-lg', 'Standard' => '', 'Small' => 'btn-sm') as $label => $modifier) : ?>
+                        <?php foreach (array('Standard' => '', 'Small' => 'btn-sm') as $label => $modifier) : ?>
                             <div>
                                 <dt><?php echo esc_html($label); ?></dt>
                                 <dd class="design-guide__row">
@@ -252,7 +251,7 @@ get_header();
                 <div class="design-guide__sample" id="icon-actions">
                     <h3>Icon-only buttons</h3>
                     <dl class="design-guide__button-sizes">
-                        <?php foreach (array('Large' => 'btn-lg', 'Standard' => '', 'Small' => 'btn-sm') as $label => $modifier) : ?>
+                        <?php foreach (array('Standard' => '', 'Small' => 'btn-sm') as $label => $modifier) : ?>
                             <div>
                                 <dt><?php echo esc_html($label); ?></dt>
                                 <dd class="design-guide__row">

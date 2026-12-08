@@ -206,7 +206,7 @@
     width: 2.4rem;
     height: 1.35rem;
     flex-shrink: 0;
-    border: 1px solid var(--aa-color-control-border);
+    border: 1px solid var(--aa-color-border);
     border-radius: var(--aa-radius-pill);
     background: var(--aa-color-surface-muted);
 }
@@ -217,7 +217,7 @@
     inset-inline-start: .13rem;
     width: .95rem;
     height: .95rem;
-    border: 1px solid var(--aa-color-control-border);
+    border: 1px solid var(--aa-color-border);
     border-radius: 50%;
     background: var(--aa-color-surface);
     content: "";
@@ -298,7 +298,7 @@
 .design-guide__radius-shape {
     width: 6rem;
     height: 3.25rem;
-    border: 1px solid var(--aa-color-control-border);
+    border: 1px solid var(--aa-color-border);
     border-radius: var(--radius-preview);
     background: var(--aa-color-brand-subtle);
 }
@@ -359,7 +359,7 @@
 
 .design-guide__drop-zone {
     position: relative;
-    border: 1px dashed var(--aa-color-control-border);
+    border: 1px dashed var(--aa-color-border);
     border-radius: var(--aa-radius-detail);
 }
 
@@ -489,7 +489,6 @@
 }
 
 #brx-content.design-guide.ag-marketplace-buttons {
-    --aa-button-height-large: 56px;
     --aa-button-height-standard: 48px;
     --aa-button-height-small: 38px;
     --ag-control-height: var(--aa-button-height-standard);
@@ -504,12 +503,6 @@
 .design-guide__button-sizes dd { margin: 0; }
 .design-guide__button-links { margin-top: .75rem; }
 .design-guide__button-block { width: 100%; }
-
-#brx-content.design-guide .btn.btn-lg {
-    --ag-control-height: var(--aa-button-height-large);
-    --ag-control-font-size: 1.125rem;
-    font-size: var(--ag-control-font-size) !important;
-}
 
 #brx-content.design-guide .btn.btn-sm {
     --ag-control-height: var(--aa-button-height-small);
@@ -541,7 +534,6 @@
 }
 
 #brx-content.design-guide .btn-sm > svg { inline-size: 1rem; block-size: 1rem; }
-#brx-content.design-guide .btn-lg > svg { inline-size: 1.5rem; block-size: 1.5rem; }
 #brx-content.design-guide .btn-icon svg { margin: 0; }
 
 #brx-content.design-guide .btn[data-button-tone="danger"] {
@@ -559,7 +551,7 @@
 
 #brx-content.design-guide .btn.btn-outline-secondary {
     --button-bg: var(--aa-color-surface);
-    --button-border: var(--aa-color-control-border);
+    --button-border: var(--aa-color-border);
     --button-text: var(--aa-color-text);
 }
 
@@ -569,7 +561,6 @@
 
 #brx-content.design-guide .btn.btn-outline-secondary[aria-selected="true"] {
     --button-bg: var(--aa-color-brand-subtle);
-    --button-border: var(--aa-color-brand);
     --button-text: var(--aa-color-link);
 }
 
@@ -596,7 +587,7 @@
 #brx-content.design-guide :where(.design-guide__stack, .design-guide__results) :where(input:not([type="checkbox"], [type="radio"]), select, textarea),
 .design-guide :is(.car-filter-dropdown-button, .car-filter-dropdown-menu) {
     background-color: var(--aa-color-surface);
-    border-color: var(--aa-color-control-border);
+    border-color: var(--aa-color-border);
     color: var(--aa-color-text);
 }
 
@@ -628,7 +619,11 @@
     color: var(--aa-color-text);
 }
 
-.design-guide .car-filter-dropdown-button:is(:focus, :hover),
+#brx-content.design-guide .car-filter-dropdown-button:hover:not(:focus) {
+    border-color: var(--aa-color-border);
+}
+
+.design-guide .car-filter-dropdown-button:focus,
 .design-guide .car-filter-dropdown.open .car-filter-dropdown-button {
     border-color: var(--aa-color-focus);
     box-shadow: none;
@@ -642,6 +637,8 @@
     color: var(--aa-color-text) !important;
 }
 
+.design-guide .car-filter-dropdown-search,
+.design-guide .car-filter-dropdown-search:focus { border-bottom-color: var(--aa-color-border) !important; }
 .design-guide .car-filter-dropdown-search:focus { background-color: var(--aa-color-brand-subtle) !important; }
 .design-guide .car-filter-dropdown-option { background-color: var(--aa-color-surface); }
 #brx-content.design-guide .car-filter-dropdown-option:is(:hover, :focus, .focused, .selected) {
@@ -682,7 +679,7 @@
 .design-guide .car-card :is(.favorite-btn, .favorite-btn i, .favorite-btn i::before) { color: var(--aa-color-danger) !important; }
 .design-guide .car-card .posted-today::before { background: var(--aa-color-success); }
 .design-guide .star-full { color: var(--aa-color-warning); }
-.design-guide .star-empty { color: var(--aa-color-control-border); }
+.design-guide .star-empty { color: var(--aa-color-text-muted); }
 
 .design-guide :is(.badge-full, .car-card-price-insight--fair) {
     background: var(--aa-color-surface-muted);
