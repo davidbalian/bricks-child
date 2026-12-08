@@ -639,10 +639,12 @@
 .design-guide__sort .car-filter-dropdown.open .car-filter-dropdown-arrow { transform: rotate(180deg); }
 .design-guide__sort .car-filter-dropdown-arrow svg { width: 18px; height: 18px; }
 
-.design-guide__sort .car-filter-dropdown-menu {
+#brx-content.design-guide .design-guide__sort .car-filter-dropdown-menu {
+    box-sizing: border-box;
     inset-inline: auto 0;
-    inline-size: max(100%, 12.5rem);
-    max-inline-size: calc(100vw - 3rem);
+    inline-size: 12.5rem;
+    min-inline-size: 0;
+    max-inline-size: calc(100vw - 2rem);
 }
 
 #brx-content.design-guide :is(input, textarea)::placeholder,
