@@ -132,7 +132,7 @@
 .design-guide__colour-usage { margin-top: 1rem; }
 .design-guide__colour-usage p { margin: .75rem 0 0; color: var(--aa-color-text-muted); }
 .design-guide__pair { padding: .35rem .65rem; border-radius: var(--aa-radius-detail); font-size: .875rem; }
-.design-guide__pair--action { background: var(--aa-color-action-gradient); color: var(--aa-color-on-action); }
+.design-guide__pair--action { background: var(--aa-color-action); color: var(--aa-color-on-action); }
 .design-guide__pair--hover { background: var(--aa-color-action-hover); color: var(--aa-color-on-action); }
 
 .design-guide__swatches {
@@ -496,7 +496,6 @@
     --ag-button-color: var(--aa-color-action);
     --ag-button-hover: var(--aa-color-action-hover);
     --ag-button-text: var(--aa-color-on-action);
-    --aa-button-gradient: var(--aa-color-action-gradient);
 }
 
 .design-guide__button-sizes { display: grid; gap: .7rem; margin: 0; }
@@ -540,50 +539,6 @@
 #brx-content.design-guide .btn[data-button-tone="danger"] {
     --ag-button-color: var(--aa-color-danger);
     --ag-button-hover: var(--aa-color-danger-hover);
-    --aa-button-gradient: var(--aa-color-danger-gradient);
-}
-
-#brx-content.design-guide .btn.btn-primary:not(:disabled) {
-    --button-bg: var(--ag-button-hover);
-    --button-gradient: none;
-    box-shadow: none;
-    position: relative;
-    isolation: isolate;
-}
-
-/* Keep the solid hover colour underneath and fade the gradient instead of swapping images. */
-#brx-content.design-guide .btn.btn-primary:not(:disabled)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--aa-button-gradient);
-    pointer-events: none;
-    opacity: 1;
-    transition: opacity 160ms ease-in-out;
-}
-
-#brx-content.design-guide .btn.btn-primary:not(:disabled):is(:hover, :focus-visible, :active)::before {
-    opacity: 0;
-}
-
-/* Paint the Marketplace kit’s inset edge above the fading gradient. */
-#brx-content.design-guide .btn.btn-primary:not(:disabled)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: var(--button-shadow);
-    pointer-events: none;
-    transition: box-shadow 150ms ease-in-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #brx-content.design-guide .btn.btn-primary:not(:disabled)::before,
-    #brx-content.design-guide .btn.btn-primary:not(:disabled)::after {
-        transition: none;
-    }
 }
 
 #brx-content.design-guide .btn.btn-outline-secondary {

@@ -158,8 +158,8 @@ get_header();
             <?php
             $palette = array(
                 'Brand' => array(
-                    array('AutoAgora blue', 'brand', 'The lighter end of the Marketplace button gradient and the focus outline.'),
-                    array('AutoAgora deep blue', 'brand-deep', 'The deeper end of the gradient, links, selected pills and button hover.'),
+                    array('AutoAgora blue', 'brand', 'The dealership button’s base colour and the focus outline.'),
+                    array('AutoAgora deep blue', 'brand-deep', 'Links and selected pills.'),
                 ),
                 'Neutrals' => array(
                     array('Text', 'text', 'Headings, body copy and labels.'),
@@ -207,7 +207,7 @@ get_header();
                     <span class="design-guide__pair design-guide__status--warning">Warning</span>
                     <span class="design-guide__pair design-guide__status--error">Error</span>
                 </div>
-                <p>The primary button uses both brand blues. Status backgrounds are derived from the palette above.</p>
+                <p>Primary buttons use the dealership button’s subtle highlight. Status backgrounds are derived from the palette above.</p>
             </div>
         </section>
 
