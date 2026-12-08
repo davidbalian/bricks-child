@@ -34,119 +34,86 @@
     padding-top: 1.25rem;
 }
 
-.custom-homepage-hero-banner {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    min-height: clamp(250px, 27vw, 340px);
-    padding: clamp(1.5rem, 5vw, 4rem) clamp(1.5rem, 6vw, 5rem) 4.5rem;
+.custom-homepage-hero-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr);
+    grid-template-areas: "search photo";
+    border: 1px solid var(--home-line);
     border-radius: 1.5rem;
-    background: #14324f;
-    color: #fff;
+    background: #fff;
+    box-shadow: 0 12px 32px rgb(23 43 67 / 9%);
 }
 
-.custom-homepage-hero-image,
-.custom-homepage-hero-banner::after {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    width: 100%;
-    border-radius: inherit;
+.custom-homepage-hero-media {
+    grid-area: photo;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 1.45rem 1.45rem 0;
+    background: #e8eef5;
 }
 
 .custom-homepage-hero-image {
-    inset-inline-start: auto;
-    z-index: -2;
-    width: 62%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    object-position: center top;
-}
-
-.custom-homepage-hero-banner::after {
-    z-index: -1;
-    background: linear-gradient(90deg, #10243b 37%, rgb(16 36 59 / 75%) 45%, transparent 62%);
-    content: "";
-}
-
-.custom-homepage-hero-copy {
-    max-width: 35rem;
-}
-
-.custom-homepage-hero-copy h1 {
-    max-width: 14ch;
-    margin: 0;
-    color: inherit;
-    font-size: clamp(2.35rem, 5vw, 4.5rem);
-    line-height: 1.03;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-}
-
-.custom-homepage-hero-copy p {
-    max-width: 32ch;
-    margin: 0.9rem 0 0;
-    color: #f0f5fb;
-    font-size: clamp(1rem, 1.8vw, 1.18rem);
-    line-height: 1.45;
+    object-position: 42% 25%;
 }
 
 .custom-homepage-search-card {
-    position: relative;
-    z-index: 1;
-    width: calc(100% - clamp(1.5rem, 6vw, 6rem));
-    margin: -2.75rem auto 0;
-    padding: clamp(1rem, 2.6vw, 1.75rem);
-    border: 1px solid var(--home-line);
-    border-radius: 1.15rem;
-    background: #fff;
-    box-shadow: 0 12px 32px rgb(23 43 67 / 11%);
+    grid-area: search;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.6vw, 2rem);
 }
 
-.custom-homepage-search-nav,
+.custom-homepage-search-card h1 {
+    margin: 0 0 1.1rem;
+    color: var(--home-ink);
+    font-size: clamp(1.65rem, 2.65vw, 2.35rem);
+    line-height: 1.13;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+.custom-homepage-search-links,
 .custom-homepage-section-heading {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 0.35rem 1rem;
+    gap: 0.5rem 1rem;
+}
+
+.custom-homepage-search-links {
+    margin-top: 0.85rem;
+}
+
+.custom-homepage-section-heading {
     margin-bottom: 1rem;
 }
 
-.custom-homepage-search-nav h2,
 .custom-homepage-section-heading h2 {
     margin: 0;
 }
 
-.custom-homepage-search-nav h2 {
-    font-size: clamp(1.15rem, 2vw, 1.4rem);
-}
-
-.custom-homepage-main :is(.custom-homepage-search-nav a, .custom-homepage-advanced, .custom-homepage-section-heading a, .custom-homepage-service a) {
+.custom-homepage-main :is(.custom-homepage-search-links a, .custom-homepage-section-heading a, .custom-homepage-service a) {
     color: var(--home-blue);
     font-weight: 600;
     text-underline-offset: 0.2em;
 }
 
-.custom-homepage-advanced {
-    display: inline-block;
-    margin-top: 0.8rem;
-}
-
 .custom-homepage-search-card .car-filters-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    align-items: end;
-    gap: 0.75rem;
+    gap: 0.85rem;
     width: 100%;
 }
 
 .custom-homepage-search-card .car-filters-container[data-group="homepage"] .car-filters-wrapper {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     margin: 0;
-    align-items: end;
 }
 
 .custom-homepage-search-card .car-filters-item {
@@ -154,8 +121,22 @@
     width: 100%;
 }
 
-.custom-homepage-search-card .car-filters-container[data-group="homepage"] .car-filters-item-price {
-    grid-column: auto;
+.custom-homepage-search-card .car-filter-label {
+    margin-bottom: 0.3rem;
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+.custom-homepage-search-card :is(.car-filter-dropdown-button, .car-filter-input) {
+    min-height: 42px;
+}
+
+.custom-homepage-search-card .car-filter-dropdown-button {
+    padding-block: 0.45rem;
+}
+
+.custom-homepage-search-card .car-filter-range {
+    margin-bottom: 0;
 }
 
 .custom-homepage-search-card .car-filters-button-wrapper {
@@ -324,44 +305,22 @@
     }
 }
 
+@media (max-width: 899px) {
+    .custom-homepage-hero-panel {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "photo" "search";
+    }
+
+    .custom-homepage-hero-media {
+        aspect-ratio: 16 / 9;
+        max-height: 340px;
+        border-radius: 1.45rem 1.45rem 0 0;
+    }
+}
+
 @media (max-width: 767px) {
     .custom-homepage-container {
         width: calc(100% - 2rem);
-    }
-
-    .custom-homepage-hero-banner {
-        min-height: 245px;
-        padding: 1.35rem 1.2rem 3.5rem;
-    }
-
-    .custom-homepage-hero-image {
-        inset-inline-start: 0;
-        width: 100%;
-    }
-
-    .custom-homepage-hero-banner::after {
-        background: linear-gradient(90deg, rgb(16 36 59 / 94%), rgb(16 36 59 / 48%));
-    }
-
-    .custom-homepage-search-card {
-        width: calc(100% - 1rem);
-        margin-top: -1.75rem;
-    }
-
-    .custom-homepage-search-card .car-filters-container {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .custom-homepage-search-card .car-filter-dropdown-button {
-        padding-right: 1.5rem;
-    }
-
-    .custom-homepage-search-card .car-filters-container[data-group="homepage"] .car-filters-wrapper {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .custom-homepage-search-card .car-filters-container[data-group="homepage"] .car-filters-item-price {
-        grid-column: 1 / -1;
     }
 
     .custom-homepage-services,

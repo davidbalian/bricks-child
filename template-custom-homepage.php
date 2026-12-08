@@ -96,27 +96,24 @@ get_header();
 <main id="brx-content" class="custom-homepage-main ag-marketplace-buttons">
     <section class="custom-homepage-hero" aria-labelledby="custom-homepage-title">
         <div class="custom-homepage-container">
-            <div class="custom-homepage-hero-banner">
-                <img class="custom-homepage-hero-image"
-                    src="<?php echo esc_url($hero_image_base . '960.webp'); ?>"
-                    srcset="<?php echo esc_url($hero_image_base . '640.webp'); ?> 640w,
-                            <?php echo esc_url($hero_image_base . '960.webp'); ?> 960w,
-                            <?php echo esc_url($hero_image_base . '1600.webp'); ?> 1600w"
-                    sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1328px) 62vw, 794px"
-                    alt="" width="960" height="641" fetchpriority="high" decoding="async">
-                <div class="custom-homepage-hero-copy">
+            <div class="custom-homepage-hero-panel">
+                <div class="custom-homepage-search-card">
                     <h1 id="custom-homepage-title"><?php esc_html_e('Find your next car in Cyprus', 'bricks-child'); ?></h1>
-                    <p><?php esc_html_e('Search used cars from local dealerships and private sellers.', 'bricks-child'); ?></p>
+                    <?php echo do_shortcode('[car_filters filters="make,model,price,mileage" mode="redirect" layout="vertical" group="homepage"]'); ?>
+                    <div class="custom-homepage-search-links">
+                        <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all cars and filters', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                        <a href="<?php echo esc_url($sell_url); ?>"><?php esc_html_e('Sell your car', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                    </div>
                 </div>
-            </div>
-
-            <div class="custom-homepage-search-card">
-                <div class="custom-homepage-search-nav">
-                    <h2><?php esc_html_e('Search used cars', 'bricks-child'); ?></h2>
-                    <a href="<?php echo esc_url($sell_url); ?>"><?php esc_html_e('Sell your car', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                <div class="custom-homepage-hero-media">
+                    <img class="custom-homepage-hero-image"
+                        src="<?php echo esc_url($hero_image_base . '960.webp'); ?>"
+                        srcset="<?php echo esc_url($hero_image_base . '640.webp'); ?> 640w,
+                                <?php echo esc_url($hero_image_base . '960.webp'); ?> 960w,
+                                <?php echo esc_url($hero_image_base . '1600.webp'); ?> 1600w"
+                        sizes="(max-width: 899px) calc(100vw - 2rem), (max-width: 1328px) 57vw, 731px"
+                        alt="" width="960" height="641" fetchpriority="high" decoding="async">
                 </div>
-                <?php echo do_shortcode('[car_filters filters="make,model,price" mode="redirect" group="homepage"]'); ?>
-                <a class="custom-homepage-advanced" href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all cars and filters', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
             </div>
         </div>
     </section>
