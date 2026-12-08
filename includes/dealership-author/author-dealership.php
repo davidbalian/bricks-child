@@ -13,6 +13,10 @@ $dealer_id = (int) $dealer->ID;
 $name = $dealer->display_name;
 $author_url = get_author_posts_url($dealer_id);
 $inventory = autoagora_dealership_inventory($dealer, $author_url);
+if ($inventory['page'] > 1) {
+    $inventory_canonical = add_query_arg('inventory-page', $inventory['page'], $author_url);
+    add_filter('wpseo_canonical', static fn () => $inventory_canonical);
+}
 $address = trim((string) get_user_meta($dealer_id, 'dealer_maps_address', true));
 $phone = autoagora_get_user_contact_phone_number($dealer_id);
 $phone_label = $phone !== '' ? '+' . preg_replace('/^(\d{3})(\d+)$/', '$1 $2', $phone) : '';
@@ -82,7 +86,9 @@ wp_enqueue_style('autoagora-dealership-workspace', $system_url . 'workspace.css'
 wp_enqueue_style('autoagora-dealership-buttons', $system_url . 'button-kit/buttons.css', array('autoagora-dealership-workspace'), filemtime($system_path . 'button-kit/buttons.css'));
 wp_enqueue_style('autoagora-marketplace-buttons', plugins_url('marketplace-buttons.css', __FILE__), array('autoagora-dealership-buttons'), filemtime(__DIR__ . '/marketplace-buttons.css'));
 wp_enqueue_style('autoagora-dealership-author', plugins_url('dealership-author.css', __FILE__), array('autoagora-marketplace-buttons'), filemtime(__DIR__ . '/dealership-author.css'));
-wp_enqueue_script('autoagora-dealership-inventory', plugins_url('dealership-inventory.js', __FILE__), array(), filemtime(__DIR__ . '/dealership-inventory.js'), true);
+if ($inventory['pagination'] !== '') {
+    wp_enqueue_script('autoagora-dealership-inventory', plugins_url('dealership-inventory.js', __FILE__), array(), filemtime(__DIR__ . '/dealership-inventory.js'), true);
+}
 wp_add_inline_style('autoagora-dealership-author', '@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(' . esc_url(get_template_directory_uri() . '/assets/fonts/builder/Inter.woff2') . ') format("woff2")}');
 if ($inventory['posts']) {
     car_card_enqueue_assets();
@@ -145,19 +151,17 @@ get_header();
             <?php endif; ?>
         </div>
 
-        <section id="dealership-inventory" class="card dealership-author__card dealership-author__inventory" aria-labelledby="dealership-inventory-heading" data-dealer-inventory>
+        <section id="dealership-inventory" class="card dealership-author__card dealership-author__inventory" aria-labelledby="dealership-inventory-heading" data-dealer-inventory data-inventory-page="<?php echo esc_attr($inventory['page']); ?>">
             <div class="dealership-author__inventory-heading">
                 <div>
-                    <h2 id="dealership-inventory-heading"><?php esc_html_e('Stock inventory', 'bricks-child'); ?></h2>
-                    <p><?php echo esc_html(sprintf(_n('%s car', '%s cars', $inventory['total'], 'bricks-child'), number_format_i18n($inventory['total']))); ?></p>
+                    <h2 id="dealership-inventory-heading" tabindex="-1"><?php esc_html_e('Stock inventory', 'bricks-child'); ?></h2>
+                    <p data-inventory-count><?php echo esc_html($inventory['count_label']); ?></p>
                 </div>
             </div>
 
             <?php if ($inventory['posts']) : ?>
                 <div class="dealership-author__grid car-card-grid" data-inventory-grid>
-                    <?php foreach ($inventory['posts'] as $index => $listing) : ?>
-                        <?php render_car_card($listing->ID, array('listing_index' => $inventory['first_index'] + $index)); ?>
-                    <?php endforeach; ?>
+                    <?php echo autoagora_dealership_inventory_cards($inventory['posts']); // Escaped by the card renderer. ?>
                 </div>
             <?php else : ?>
                 <div class="dealership-author__empty">
@@ -166,22 +170,13 @@ get_header();
                 </div>
             <?php endif; ?>
 
-            <?php if ($inventory['next_page'] || $inventory['previous_page']) : ?>
-                <div class="dealership-author__inventory-tail" data-inventory-tail
-                    data-loading="<?php esc_attr_e('Loading more cars…', 'bricks-child'); ?>"
-                    data-unavailable="<?php esc_attr_e('More cars couldn’t load automatically.', 'bricks-child'); ?>"
-                    data-loaded="<?php esc_attr_e('Showing %s cars.', 'bricks-child'); ?>">
-                    <span class="dealership-author__inventory-trigger" data-inventory-trigger aria-hidden="true"></span>
-                    <p role="status" data-inventory-status hidden></p>
-                    <span class="dealership-author__inventory-announcement" role="status" data-inventory-announcement></span>
-                    <nav aria-label="<?php esc_attr_e('Inventory pagination', 'bricks-child'); ?>">
-                        <?php if ($inventory['previous_page']) : ?>
-                            <a data-inventory-previous href="<?php echo esc_url($inventory['previous_page']); ?>"><?php esc_html_e('Previous page', 'bricks-child'); ?></a>
-                        <?php endif; ?>
-                        <?php if ($inventory['next_page']) : ?>
-                            <a data-inventory-next="<?php echo esc_url($inventory['next_feed']); ?>" href="<?php echo esc_url($inventory['next_page']); ?>"><?php esc_html_e('Next page', 'bricks-child'); ?></a>
-                        <?php endif; ?>
+            <?php if ($inventory['pagination'] !== '') : ?>
+                <div class="dealership-author__inventory-tail">
+                    <nav data-inventory-pagination aria-label="<?php esc_attr_e('Inventory pagination', 'bricks-child'); ?>">
+                        <?php echo $inventory['pagination']; // Escaped by paginate_links(). ?>
                     </nav>
+                    <p class="dealership-author__inventory-status" role="status" data-inventory-status
+                        data-loading-label="<?php esc_attr_e('Loading cars…', 'bricks-child'); ?>"></p>
                 </div>
             <?php endif; ?>
         </section>

@@ -1,14 +1,15 @@
 <?php
-/** Stock queries and cursor-based loading for the dealership author archive. */
+/** Stock queries and numbered pages for the dealership author archive. */
 
 defined('ABSPATH') || exit;
 
 function autoagora_dealership_inventory(WP_User $dealer, string $author_url): array
 {
-    $page = isset($_GET['inventory-page']) && is_string($_GET['inventory-page'])
-        ? max(1, absint($_GET['inventory-page']))
-        : 1;
     $page_size = 8;
+    $page = filter_var($_GET['inventory-page'] ?? '', FILTER_VALIDATE_INT, array(
+        'options' => array('min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, $page_size)),
+    )) ?: 1;
+    $is_fragment = isset($_GET['inventory-view']) && $_GET['inventory-view'] === 'results';
     $args = apply_filters('autoagora_dealership_author_inventory_args', array(
         'post_type' => 'car',
         'post_status' => 'publish',
@@ -25,15 +26,76 @@ function autoagora_dealership_inventory(WP_User $dealer, string $author_url): ar
     }
 
     $inventory = new WP_Query($args);
+    if ($page > 1 && !$inventory->post_count) {
+        // Stock may have been withdrawn after the previous results were rendered.
+        if ($is_fragment) {
+            nocache_headers();
+            wp_send_json_error(array('message' => __('Inventory page unavailable.', 'bricks-child')), 404);
+        }
+        wp_safe_redirect(autoagora_dealership_inventory_url($author_url, 1));
+        exit;
+    }
+
+    $total = (int) $inventory->found_posts;
+    $max_page = (int) $inventory->max_num_pages;
+    $pagination = autoagora_dealership_inventory_pagination($author_url, $page, $max_page);
+    $count_label = sprintf(_n('%s car', '%s cars', $total, 'bricks-child'), number_format_i18n($total));
+    if ($is_fragment) {
+        nocache_headers();
+        wp_send_json_success(array(
+            'html' => autoagora_dealership_inventory_cards($inventory->posts),
+            'pagination' => $pagination,
+            'page' => $page,
+            'countLabel' => $count_label,
+        ));
+    }
+
+    // Older cached markup can still use the cursor endpoint during the rollout.
     $has_more = $inventory->post_count > 0 && $page < $inventory->max_num_pages;
     return array(
         'posts' => $inventory->posts,
-        'total' => (int) $inventory->found_posts,
+        'total' => $total,
+        'page' => $page,
+        'pagination' => $pagination,
+        'count_label' => $count_label,
         'first_index' => ($page - 1) * $page_size,
         'next_feed' => $has_more ? autoagora_dealership_inventory_url($author_url, $page + 1, end($inventory->posts)) : '',
         'next_page' => $has_more ? autoagora_dealership_inventory_url($author_url, $page + 1) : '',
         'previous_page' => $page > 1 ? autoagora_dealership_inventory_url($author_url, $page - 1) : '',
     );
+}
+
+function autoagora_dealership_inventory_pagination(string $author_url, int $page, int $max_page): string
+{
+    if ($max_page < 2) {
+        return '';
+    }
+    // The fragment flag and current request's query must not leak into public links.
+    $page_link = static fn () => $author_url;
+    add_filter('get_pagenum_link', $page_link, PHP_INT_MAX);
+    try {
+        return (string) paginate_links(array(
+            'base' => $author_url . '%_%',
+            'format' => (wp_parse_url($author_url, PHP_URL_QUERY) ? '&' : '?') . 'inventory-page=%#%',
+            'add_fragment' => '#dealership-inventory',
+            'current' => $page,
+            'total' => $max_page,
+            'type' => 'list',
+            'prev_text' => __('Previous', 'bricks-child'),
+            'next_text' => __('Next', 'bricks-child'),
+        ));
+    } finally {
+        remove_filter('get_pagenum_link', $page_link, PHP_INT_MAX);
+    }
+}
+
+function autoagora_dealership_inventory_cards(array $posts): string
+{
+    ob_start();
+    foreach ($posts as $index => $listing) {
+        render_car_card($listing->ID, array('listing_index' => $index));
+    }
+    return ob_get_clean();
 }
 
 function autoagora_dealership_inventory_url(string $author_url, int $page, ?WP_Post $last = null): string
