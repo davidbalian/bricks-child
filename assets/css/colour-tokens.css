@@ -7,20 +7,22 @@
     --aa-color-surface-muted: #E9EEF4;
     --aa-color-border: #D8E0EA;
     --aa-color-control-border: #78889B;
-    --aa-color-brand: #0B66B8;
+    --aa-color-brand: #0D86E3;
+    --aa-color-brand-deep: #0B72C1;
     --aa-color-success: #206649;
     --aa-color-warning: #855500;
     --aa-color-danger: #A5293B;
 
-    --aa-color-link: var(--aa-color-brand);
+    --aa-color-link: var(--aa-color-brand-deep);
     --aa-color-action: var(--aa-color-brand);
-    --aa-color-selected: var(--aa-color-brand);
+    --aa-color-selected: var(--aa-color-brand-deep);
     --aa-color-focus: var(--aa-color-brand);
     --aa-color-on-action: var(--aa-color-surface);
-    --aa-color-info: var(--aa-color-brand);
-    --aa-color-action-hover: color-mix(in srgb, var(--aa-color-brand) 76%, var(--aa-color-text));
+    --aa-color-info: var(--aa-color-brand-deep);
+    --aa-color-action-hover: var(--aa-color-brand-deep);
+    --aa-color-action-gradient: linear-gradient(to right, var(--aa-color-brand-deep), var(--aa-color-action));
     --aa-color-danger-hover: color-mix(in srgb, var(--aa-color-danger) 76%, var(--aa-color-text));
-    --aa-color-brand-subtle: color-mix(in srgb, var(--aa-color-brand) 9%, var(--aa-color-surface));
+    --aa-color-brand-subtle: color-mix(in srgb, var(--aa-color-brand) 6%, var(--aa-color-surface));
     --aa-color-success-subtle: color-mix(in srgb, var(--aa-color-success) 9%, var(--aa-color-surface));
     --aa-color-warning-subtle: color-mix(in srgb, var(--aa-color-warning) 10%, var(--aa-color-surface));
     --aa-color-danger-subtle: color-mix(in srgb, var(--aa-color-danger) 9%, var(--aa-color-surface));

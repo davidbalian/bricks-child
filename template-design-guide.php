@@ -154,11 +154,12 @@ get_header();
 
         <section id="colours" class="design-guide__section" aria-labelledby="colours-title">
             <h2 id="colours-title">Colour palette</h2>
-            <p>One blue for links, actions, selection and focus. Slate neutrals carry the interface. Green, amber and red communicate status.</p>
+            <p>The original Marketplace blues are used for links, actions, selection and focus. Slate neutrals carry the interface. Green, amber and red communicate status.</p>
             <?php
             $palette = array(
                 'Brand' => array(
-                    array('AutoAgora blue', 'brand', 'Primary buttons, links, selected pills and focus.'),
+                    array('AutoAgora blue', 'brand', 'The lighter end of the Marketplace button gradient and the focus outline.'),
+                    array('AutoAgora deep blue', 'brand-deep', 'The deeper end of the gradient, links, selected pills and button hover.'),
                 ),
                 'Neutrals' => array(
                     array('Text', 'text', 'Headings, body copy and labels.'),
@@ -207,7 +208,7 @@ get_header();
                     <span class="design-guide__pair design-guide__status--warning">Warning</span>
                     <span class="design-guide__pair design-guide__status--error">Error</span>
                 </div>
-                <p>Hover colours and status backgrounds are derived from the palette above.</p>
+                <p>The primary button uses both brand blues. Status backgrounds are derived from the palette above.</p>
             </div>
         </section>
 

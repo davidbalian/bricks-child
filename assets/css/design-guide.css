@@ -132,7 +132,7 @@
 .design-guide__colour-usage { margin-top: 1rem; }
 .design-guide__colour-usage p { margin: .75rem 0 0; color: var(--aa-color-text-muted); }
 .design-guide__pair { padding: .35rem .65rem; border-radius: var(--aa-radius-detail); font-size: .875rem; }
-.design-guide__pair--action { background: var(--aa-color-action); color: var(--aa-color-on-action); }
+.design-guide__pair--action { background: var(--aa-color-action-gradient); color: var(--aa-color-on-action); }
 .design-guide__pair--hover { background: var(--aa-color-action-hover); color: var(--aa-color-on-action); }
 
 .design-guide__swatches {
@@ -419,7 +419,7 @@
 .design-guide__metric { margin: 0; }
 .design-guide__metric dd { margin: .25rem 0 0; font-size: 2rem; }
 .design-guide__steps { display: flex; flex-wrap: wrap; column-gap: 2rem; padding-inline-start: 1.25rem; }
-.design-guide__steps [aria-current] { color: var(--aa-color-brand); }
+.design-guide__steps [aria-current] { color: var(--aa-color-link); }
 
 .design-guide__status {
     display: inline-flex;
@@ -549,6 +549,14 @@
     --ag-button-hover: var(--aa-color-danger-hover);
 }
 
+#brx-content.design-guide .btn.btn-primary:not([data-button-tone="danger"]):not(:disabled) {
+    --button-gradient: var(--aa-color-action-gradient);
+}
+
+#brx-content.design-guide .btn.btn-primary:not([data-button-tone="danger"]):not(:disabled):is(:hover, :focus-visible, :active) {
+    --button-gradient: none;
+}
+
 #brx-content.design-guide .btn.btn-outline-secondary {
     --button-bg: var(--aa-color-surface);
     --button-border: var(--aa-color-control-border);
@@ -562,7 +570,7 @@
 #brx-content.design-guide .btn.btn-outline-secondary[aria-selected="true"] {
     --button-bg: var(--aa-color-brand-subtle);
     --button-border: var(--aa-color-brand);
-    --button-text: var(--aa-color-brand);
+    --button-text: var(--aa-color-link);
 }
 
 #brx-content.design-guide .btn.btn-icon:is([data-guide-toggle], .favorite-btn) { --button-text: var(--aa-color-danger); }
@@ -684,12 +692,12 @@
 .design-guide :is(.badge-extra, .car-card-signal-badge--popular, .car-card-price-insight--good, .car-card-promotion-badge--priority) {
     background: var(--aa-color-brand-subtle);
     border-color: var(--aa-color-brand);
-    color: var(--aa-color-brand);
+    color: var(--aa-color-link);
 }
 
 .design-guide .car-card-promotion-badge--showcase {
-    background: var(--aa-color-action);
-    border-color: var(--aa-color-action);
+    background: var(--aa-color-selected);
+    border-color: var(--aa-color-selected);
     color: var(--aa-color-on-action);
 }
 
