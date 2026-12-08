@@ -3,8 +3,6 @@
  * Template Name: Custom Homepage
  * Template Post Type: page
  *
- * Repository-owned recreation of the AutoAgora homepage.
- *
  * @package Bricks Child
  */
 
@@ -12,25 +10,16 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$homepage_css = get_stylesheet_directory() . '/assets/css/custom-homepage.css';
-$homepage_js  = get_stylesheet_directory() . '/assets/js/custom-homepage.js';
+$theme_uri = get_stylesheet_directory_uri();
+$homepage_css = '/assets/css/custom-homepage.css';
 
 wp_enqueue_style(
     'autoagora-custom-homepage',
-    get_stylesheet_directory_uri() . '/assets/css/custom-homepage.css',
+    $theme_uri . $homepage_css,
     array('bricks-child-theme-css'),
-    file_exists($homepage_css) ? filemtime($homepage_css) : '1.0.0'
+    filemtime(get_stylesheet_directory() . $homepage_css)
 );
 
-wp_enqueue_script(
-    'autoagora-custom-homepage',
-    get_stylesheet_directory_uri() . '/assets/js/custom-homepage.js',
-    array(),
-    file_exists($homepage_js) ? filemtime($homepage_js) : '1.0.0',
-    true
-);
-
-// Resolve shortcode/component assets in <head> instead of discovering them mid-render.
 if (function_exists('car_filters_enqueue_assets')) {
     car_filters_enqueue_assets();
 }
@@ -38,251 +27,225 @@ if (function_exists('car_card_enqueue_assets')) {
     car_card_enqueue_assets();
 }
 
-if (!function_exists('autoagora_custom_homepage_query')) {
-    /**
-     * Query active marketplace cars for one homepage collection.
-     *
-     * @param array $meta_clauses Additional WP_Query meta clauses.
-     * @return WP_Query
-     */
-    function autoagora_custom_homepage_query(array $meta_clauses = array())
-    {
-        $args = array(
-            'post_type'                     => 'car',
-            'post_status'                   => 'publish',
-            'posts_per_page'                => 8,
-            'orderby'                       => 'date',
-            'order'                         => 'DESC',
-            '_car_listings_orderby'         => 'date',
-            'ignore_sticky_posts'           => true,
-            'no_found_rows'                 => true,
-            'car_listing_state_active_only' => true,
-        );
+$cars_url = autoagora_localized_page_url('cars');
+$sell_url = autoagora_localized_page_url('add-listing');
+$blog_url = get_post_type_archive_link('cyprus_posts') ?: autoagora_localized_page_url('blog');
+$uploads = wp_get_upload_dir();
+$hero_url = $uploads['baseurl'] . '/2025/04/hero-bg-1024x683.webp';
+$brand_marks = $theme_uri . '/assets/car-brand-marks.svg';
 
-        if (!empty($meta_clauses)) {
-            $args['meta_query'] = array_merge(array('relation' => 'AND'), $meta_clauses);
-        }
+$brands = array(
+    'toyota' => 'Toyota',
+    'bmw' => 'BMW',
+    'mercedes-benz' => 'Mercedes-Benz',
+    'nissan' => 'Nissan',
+    'honda' => 'Honda',
+    'mazda' => 'Mazda',
+    'volkswagen' => 'Volkswagen',
+    'audi' => 'Audi',
+);
 
-        // Use the marketplace query pipeline so active paid promotions are ordered
-        // first using the same tier/status/expiry rules as the /cars page.
-        $query = function_exists('car_listings_execute_query')
-            ? car_listings_execute_query($args)
-            : new WP_Query($args);
+$services = array(
+    array(
+        'icon' => 'key',
+        'title' => __('Sell your car', 'bricks-child'),
+        'description' => __('Create a listing and connect with buyers across Cyprus.', 'bricks-child'),
+        'link' => __('List your car', 'bricks-child'),
+        'url' => $sell_url,
+    ),
+    array(
+        'icon' => 'building',
+        'title' => __('Find a dealership', 'bricks-child'),
+        'description' => __('Discover local dealerships and see the cars they have in stock.', 'bricks-child'),
+        'link' => __('Browse dealerships', 'bricks-child'),
+        'url' => autoagora_localized_page_url('dealerships'),
+    ),
+    array(
+        'icon' => 'list-check',
+        'title' => __('Looking for something specific?', 'bricks-child'),
+        'description' => __('Tell sellers what car you want and what you’d like to spend.', 'bricks-child'),
+        'link' => __('Explore buyer requests', 'bricks-child'),
+        'url' => autoagora_localized_page_url('buyer-requests'),
+    ),
+);
 
-        if (!empty($query->posts)) {
-            update_postmeta_cache(wp_list_pluck($query->posts, 'ID'));
-            update_post_thumbnail_cache($query);
-        }
-
-        return $query;
-    }
-}
-
-if (!function_exists('autoagora_custom_homepage_collection')) {
-    /**
-     * Render a dynamic homepage car collection.
-     *
-     * @param string   $title        Visible heading.
-     * @param string   $view_all_url Collection destination.
-     * @param string   $view_all     Link label.
-     * @param array    $meta_clauses Additional query filters.
-     * @param bool     $is_latest    Use the larger latest-cars layout.
-     * @return void
-     */
-    function autoagora_custom_homepage_collection($title, $view_all_url, $view_all, array $meta_clauses = array(), $is_latest = false)
-    {
-        $query      = autoagora_custom_homepage_query($meta_clauses);
-        $section_id = 'homepage-cars-' . wp_unique_id();
-        ?>
-        <section class="custom-homepage-section custom-homepage-cars-section<?php echo $is_latest ? ' is-latest' : ''; ?>" aria-labelledby="<?php echo esc_attr($section_id); ?>-title">
-            <div class="custom-homepage-container">
-                <div class="custom-homepage-section-heading">
-                    <h2 id="<?php echo esc_attr($section_id); ?>-title"><?php echo esc_html($title); ?></h2>
-                    <?php if (!$is_latest) : ?>
-                        <div class="custom-homepage-scroll-buttons" aria-label="<?php echo esc_attr($title); ?> carousel controls">
-                            <button type="button" class="custom-homepage-scroll-button" data-scroll-direction="previous" data-scroll-target="<?php echo esc_attr($section_id); ?>" aria-label="Previous cars">
-                                <svg viewBox="0 0 12 12" aria-hidden="true"><polyline points="8,2 4,6 8,10"/></svg>
-                            </button>
-                            <button type="button" class="custom-homepage-scroll-button" data-scroll-direction="next" data-scroll-target="<?php echo esc_attr($section_id); ?>" aria-label="Next cars">
-                                <svg viewBox="0 0 12 12" aria-hidden="true"><polyline points="4,2 8,6 4,10"/></svg>
-                            </button>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-                <?php if ($query->have_posts()) : ?>
-                    <div class="custom-homepage-car-row-shell">
-                        <div id="<?php echo esc_attr($section_id); ?>" class="custom-homepage-car-row<?php echo $is_latest ? ' car-card-grid' : ''; ?>">
-                            <?php
-                            $listing_index = 0;
-                            while ($query->have_posts()) :
-                                $query->the_post();
-                                if (function_exists('render_car_card')) {
-                                    render_car_card(get_the_ID(), array('listing_index' => $listing_index));
-                                }
-                                $listing_index++;
-                            endwhile;
-                            ?>
-                        </div>
-                    </div>
-                <?php else : ?>
-                    <p class="custom-homepage-empty"><?php esc_html_e('No cars are available in this collection right now.', 'bricks-child'); ?></p>
-                <?php endif; ?>
-
-                <div class="custom-homepage-view-all">
-                    <a class="brxe-button main-cta-button bricks-button bricks-background-primary" href="<?php echo esc_url($view_all_url); ?>"><?php echo esc_html($view_all); ?></a>
-                </div>
-            </div>
-        </section>
-        <?php
-        wp_reset_postdata();
-    }
-}
-
-if (!function_exists('autoagora_custom_homepage_cta')) {
-    /**
-     * Render a blue editorial callout matching the live homepage.
-     *
-     * @param string $title      Heading.
-     * @param array  $paragraphs Paragraph copy.
-     * @param string $button     Button label.
-     * @param string $url        Button URL.
-     * @param string $variation  Gradient variation.
-     * @return void
-     */
-    function autoagora_custom_homepage_cta($title, array $paragraphs, $button, $url, $variation = 'one')
-    {
-        ?>
-        <section class="custom-homepage-section custom-homepage-cta-section">
-            <div class="custom-homepage-container custom-homepage-cta custom-homepage-cta--<?php echo esc_attr($variation); ?>">
-                <h2><?php echo esc_html($title); ?></h2>
-                <div class="custom-homepage-cta-copy">
-                    <?php foreach ($paragraphs as $paragraph) : ?>
-                        <p><?php echo esc_html($paragraph); ?></p>
-                    <?php endforeach; ?>
-                </div>
-                <a class="brxe-button main-cta-button white-cta-button bricks-button bricks-background-primary" href="<?php echo esc_url($url); ?>"><?php echo esc_html($button); ?></a>
-            </div>
-        </section>
-        <?php
-    }
-}
+$browse_groups = array(
+    __('By city', 'bricks-child') => array(
+        'used-cars-for-sale-in-nicosia' => __('Used cars in Nicosia', 'bricks-child'),
+        'used-cars-for-sale-in-limassol' => __('Used cars in Limassol', 'bricks-child'),
+        'used-cars-for-sale-in-larnaca' => __('Used cars in Larnaca', 'bricks-child'),
+        'used-cars-for-sale-in-paphos' => __('Used cars in Paphos', 'bricks-child'),
+    ),
+    __('By category', 'bricks-child') => array(
+        'cars/budget-cars' => __('Cars under €5,000', 'bricks-child'),
+        'cars/family-suvs' => __('Family SUVs', 'bricks-child'),
+        'cars/luxury-cars' => __('Luxury cars', 'bricks-child'),
+        'cars/sporty-coupes-convertibles' => __('Coupés and convertibles', 'bricks-child'),
+    ),
+    __('By model', 'bricks-child') => array(
+        'car_make/toyota-corolla' => 'Toyota Corolla',
+        'car_make/mercedes-benz-a-class' => 'Mercedes-Benz A-Class',
+        'car_make/mercedes-benz-gla' => 'Mercedes-Benz GLA',
+        'car_make/mazda-cx-5' => 'Mazda CX-5',
+    ),
+);
 
 get_header();
 ?>
 
-<main id="brx-content" class="custom-homepage-main">
-    <section
-        class="custom-homepage-hero"
-        aria-labelledby="custom-homepage-title"
-        style="--custom-homepage-hero-image: url('https://autoagora.cy/wp-content/uploads/2025/04/hero-bg-1024x683.webp');"
-    >
-        <div class="custom-homepage-container custom-homepage-hero-inner">
+<main id="brx-content" class="custom-homepage-main ag-marketplace-buttons">
+    <section class="custom-homepage-hero" aria-labelledby="custom-homepage-title">
+        <div class="custom-homepage-container">
+            <div class="custom-homepage-hero-banner">
+                <img class="custom-homepage-hero-image" src="<?php echo esc_url($hero_url); ?>"
+                    alt="" width="1024" height="683" fetchpriority="high" decoding="async">
+                <div class="custom-homepage-hero-copy">
+                    <h1 id="custom-homepage-title"><?php esc_html_e('Find your next car in Cyprus', 'bricks-child'); ?></h1>
+                    <p><?php esc_html_e('Search used cars from local dealerships and private sellers.', 'bricks-child'); ?></p>
+                </div>
+            </div>
+
             <div class="custom-homepage-search-card">
-                <h1 id="custom-homepage-title"><?php esc_html_e('Find your next car in Cyprus', 'bricks-child'); ?></h1>
-                <?php echo do_shortcode('[homepage_filters]'); ?>
+                <div class="custom-homepage-search-nav">
+                    <h2><?php esc_html_e('Search used cars', 'bricks-child'); ?></h2>
+                    <a href="<?php echo esc_url($sell_url); ?>"><?php esc_html_e('Sell your car', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+                </div>
+                <?php echo do_shortcode('[car_filters filters="make,model,price" mode="redirect" group="homepage"]'); ?>
+                <a class="custom-homepage-advanced" href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all cars and filters', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
             </div>
         </div>
     </section>
 
+    <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-discover-title">
+        <h2 id="homepage-discover-title"><?php esc_html_e('Discover more on AutoAgora', 'bricks-child'); ?></h2>
+        <div class="custom-homepage-services">
+            <?php foreach ($services as $service) : ?>
+                <article class="custom-homepage-service">
+                    <img width="24" height="24" loading="lazy" decoding="async" alt=""
+                        src="<?php echo esc_url($theme_uri . '/assets/svg/regular/' . $service['icon'] . '.svg'); ?>">
+                    <h3><?php echo esc_html($service['title']); ?></h3>
+                    <p><?php echo esc_html($service['description']); ?></p>
+                    <a href="<?php echo esc_url($service['url']); ?>"><?php echo esc_html($service['link']); ?> <span aria-hidden="true">→</span></a>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-brand-title">
+        <div class="custom-homepage-section-heading">
+            <h2 id="homepage-brand-title"><?php esc_html_e('Browse by brand', 'bricks-child'); ?></h2>
+            <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('View all cars', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="custom-homepage-brands">
+            <?php foreach ($brands as $slug => $name) : ?>
+                <li>
+                    <a href="<?php echo esc_url(add_query_arg('make', $slug, $cars_url)); ?>">
+                        <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false">
+                            <use href="<?php echo esc_url($brand_marks . '#' . $slug); ?>"></use>
+                        </svg>
+                        <span><?php echo esc_html($name); ?></span>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+
+    <section class="custom-homepage-inventory custom-homepage-section" aria-labelledby="homepage-latest-title">
+        <div class="custom-homepage-container">
+            <div class="custom-homepage-section-heading">
+                <h2 id="homepage-latest-title"><?php esc_html_e('Latest cars', 'bricks-child'); ?></h2>
+                <a href="<?php echo esc_url($cars_url); ?>"><?php esc_html_e('Browse all listings', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+            </div>
+            <?php
+            $listing_args = array(
+                'post_type' => 'car',
+                'post_status' => 'publish',
+                'posts_per_page' => 4,
+                'orderby' => 'date',
+                'order' => 'DESC',
+                '_car_listings_orderby' => 'date',
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => true,
+                'car_listing_state_active_only' => true,
+            );
+            $latest = function_exists('car_listings_execute_query')
+                ? car_listings_execute_query($listing_args)
+                : new WP_Query($listing_args);
+            ?>
+            <?php if ($latest->have_posts() && function_exists('render_car_card')) : ?>
+                <?php
+                update_postmeta_cache(wp_list_pluck($latest->posts, 'ID'));
+                update_post_thumbnail_cache($latest);
+                ?>
+                <div class="car-card-grid">
+                    <?php foreach ($latest->posts as $car) : ?>
+                        <?php render_car_card($car->ID); ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <p><?php esc_html_e('No cars are available right now.', 'bricks-child'); ?></p>
+            <?php endif; ?>
+        </div>
+    </section>
+
     <?php
-    autoagora_custom_homepage_collection(
-        __('Latest cars', 'bricks-child'),
-        autoagora_localized_page_url('cars'),
-        __('View All Used Cars in Cyprus', 'bricks-child'),
-        array(),
-        true
-    );
-    autoagora_custom_homepage_cta(
-        __('Find Used Cars for Sale in Cyprus', 'bricks-child'),
-        array(
-            __('Tired of wrong specs? AutoAgora guarantees data integrity.', 'bricks-child'),
-            __('Every listing for used cars for sale in Cyprus is cross-validated against official data. This means the model, engine size, and year are 100% correct.', 'bricks-child'),
-            __('Search Nicosia, Limassol, and all of Cyprus with absolute confidence.', 'bricks-child'),
-        ),
-        __('View All Used Cars in Cyprus', 'bricks-child'),
-        autoagora_localized_page_url('cars'),
-        'one'
-    );
-
-    autoagora_custom_homepage_collection(
-        __('Budget cars under €5,000', 'bricks-child'),
-        autoagora_localized_page_url('cars/budget-cars'),
-        __('View All Budget Cars in Cyprus', 'bricks-child'),
-        array(
-            array(
-                'key'     => 'price',
-                'value'   => 5000,
-                'compare' => '<=',
-                'type'    => 'NUMERIC',
-            ),
-        )
-    );
-
-    autoagora_custom_homepage_collection(
-        __('Family SUVs', 'bricks-child'),
-        autoagora_localized_page_url('cars/family-suvs'),
-        __('View All Family SUVs in Cyprus', 'bricks-child'),
-        array(
-            array(
-                'key'     => 'body_type',
-                'value'   => 'SUV',
-                'compare' => '=',
-            ),
-        )
-    );
-
-    autoagora_custom_homepage_cta(
-        __('Selling Your Used Car in Cyprus?', 'bricks-child'),
-        array(
-            __('Get maximum exposure for your vehicle through AutoAgora.', 'bricks-child'),
-            __('We connect you directly with thousands of site visitors and potential buyers looking for used cars in Cyprus right now.', 'bricks-child'),
-            __('Listing is fast, secure, and free. Reach buyers across Nicosia, Limassol, Paphos, and Larnaca instantly.', 'bricks-child'),
-        ),
-        __('Sell My Car', 'bricks-child'),
-        autoagora_localized_page_url('add-listing'),
-        'two'
-    );
-
-    autoagora_custom_homepage_collection(
-        __('Luxury Cars Above €100,000', 'bricks-child'),
-        autoagora_localized_page_url('cars/luxury-cars'),
-        __('View All Luxury Cars in Cyprus', 'bricks-child'),
-        array(
-            array(
-                'key'     => 'price',
-                'value'   => 100000,
-                'compare' => '>=',
-                'type'    => 'NUMERIC',
-            ),
-        )
-    );
-
-    autoagora_custom_homepage_collection(
-        __('Sporty Coupes/Convertibles', 'bricks-child'),
-        autoagora_localized_page_url('cars/sporty-coupes-convertibles'),
-        __('View All Coupes/Convertibles in Cyprus', 'bricks-child'),
-        array(
-            array(
-                'key'     => 'body_type',
-                'value'   => array('Coupe', 'Convertible'),
-                'compare' => 'IN',
-            ),
-        )
-    );
-
-    autoagora_custom_homepage_cta(
-        __('Become an AutoAgora Dealer', 'bricks-child'),
-        array(
-            __('Are you a professional seller of used cars in Cyprus?', 'bricks-child'),
-            __('Join our exclusive network of trusted dealerships. List your full inventory, reach thousands of qualified buyers, and start selling within 24 hours.', 'bricks-child'),
-            __('The fastest way to join is through a quick chat.', 'bricks-child'),
-        ),
-        __('Become a Dealer', 'bricks-child'),
-        autoagora_localized_page_url('become-a-dealer'),
-        'three'
-    );
+    $articles = new WP_Query(array(
+        'post_type' => 'cyprus_posts',
+        'post_status' => 'publish',
+        'posts_per_page' => 3,
+        'orderby' => array('date' => 'DESC', 'ID' => 'DESC'),
+        'ignore_sticky_posts' => true,
+        'no_found_rows' => true,
+        'update_post_term_cache' => false,
+    ));
+    update_post_thumbnail_cache($articles);
     ?>
+    <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-advice-title">
+        <div class="custom-homepage-section-heading">
+            <h2 id="homepage-advice-title"><?php esc_html_e('Car buying advice', 'bricks-child'); ?></h2>
+            <a href="<?php echo esc_url($blog_url); ?>"><?php esc_html_e('Read the blog', 'bricks-child'); ?> <span aria-hidden="true">→</span></a>
+        </div>
+        <?php if ($articles->have_posts()) : ?>
+            <div class="custom-homepage-articles">
+                <?php foreach ($articles->posts as $article) : ?>
+                    <article>
+                        <a class="custom-homepage-article" href="<?php echo esc_url(get_permalink($article)); ?>">
+                            <div class="custom-homepage-article-image">
+                                <?php
+                                echo get_the_post_thumbnail($article, 'medium_large', array(
+                                    'alt' => '',
+                                    'loading' => 'lazy',
+                                    'decoding' => 'async',
+                                    'sizes' => '(min-width: 1200px) 460px, (min-width: 640px) 45vw, 94vw',
+                                ));
+                                ?>
+                            </div>
+                            <div class="custom-homepage-article-body">
+                                <h3><?php echo esc_html(get_the_title($article)); ?></h3>
+                                <span aria-hidden="true">→</span>
+                            </div>
+                        </a>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="custom-homepage-container custom-homepage-section" aria-labelledby="homepage-explore-title">
+        <h2 id="homepage-explore-title"><?php esc_html_e('Explore used cars in Cyprus', 'bricks-child'); ?></h2>
+        <div class="custom-homepage-explore">
+            <?php foreach ($browse_groups as $group => $links) : ?>
+                <div>
+                    <h3><?php echo esc_html($group); ?></h3>
+                    <ul>
+                        <?php foreach ($links as $path => $label) : ?>
+                            <li><a href="<?php echo esc_url(autoagora_localized_page_url($path)); ?>"><?php echo esc_html($label); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
 </main>
 
 <?php get_footer(); ?>
