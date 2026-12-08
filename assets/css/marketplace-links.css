@@ -17,10 +17,17 @@ body a[href]:not(:where(
     .agw-pagination a, .dealership-author__inventory-tail nav a, .agw-sidebar .nav-link.active,
     .design-guide__index a, .custom-homepage-brands a, .custom-homepage-article,
     .car-card-body, .car-card-view-all-btn, .buyer-request-card-link, .aa-dealer-archive__dealer,
-    .aag-site-header__logo, .aag-mobile-dock__item--primary, [data-link-treatment="surface"]
+    .aag-site-header__logo, .aag-mobile-dock__item--primary, .aag-site-header__account-menu a,
+    .design-guide__menu a, [data-link-treatment="surface"]
 )):is(:hover, :focus-visible) {
     text-decoration-line: underline !important;
     text-underline-offset: .18em;
+}
+
+body :is(.aag-site-header__account-menu, .design-guide__menu) a[href]:is(:hover, :focus-visible) {
+    background-color: var(--aa-color-surface-muted);
+    color: inherit;
+    text-decoration: none !important;
 }
 
 body :is(.ag-marketplace-link, .ag-link-with-arrow, .tcp-page-nav__back, .buyer-request-view-link) {

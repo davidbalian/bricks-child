@@ -1,0 +1,224 @@
+/* Manufacturer marks for identification.
+   Homepage marks from assets/car-brand-marks.svg and Simple Icons 14.15.0: https://simpleicons.org/
+   Additional marks: https://github.com/vehiclespecs/brand-logos/tree/3f0929e70e0a9a2a502063edc4b3e5c0146cba74
+   Mercedes-AMG: https://commons.wikimedia.org/wiki/File:AMG_logo.svg
+   The 2× WebP sprite uses 40 px cells in reading order. */
+
+.design-guide .car-filter-make .car-filter-dropdown-option::before {
+    content: "";
+    flex: 0 0 20px;
+    inline-size: 20px;
+    block-size: 20px;
+    background: var(--aa-brand-mark, none) no-repeat;
+    background-size: 160px 140px;
+    background-position: var(--aa-brand-position, 0 0);
+}
+
+.design-guide .car-filter-make .car-filter-dropdown-options {
+    --aa-brand-mark-sprite: url(../images/marketplace-brand-marks.webp);
+}
+
+.design-guide .car-filter-make [data-slug="alfa-romeo"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px 0px;
+}
+.design-guide .car-filter-make [data-slug="aston-martin"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px 0px;
+}
+.design-guide .car-filter-make [data-slug="audi"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px 0px;
+}
+.design-guide .car-filter-make [data-slug="bentley"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px 0px;
+}
+.design-guide .car-filter-make [data-slug="bmw"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px 0px;
+}
+.design-guide .car-filter-make [data-slug="byd"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px 0px;
+}
+.design-guide .car-filter-make [data-slug="chevrolet"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px 0px;
+}
+.design-guide .car-filter-make [data-slug="citroen"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px 0px;
+}
+.design-guide .car-filter-make [data-slug="cupra"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -20px;
+}
+.design-guide .car-filter-make [data-slug="dacia"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -20px;
+}
+.design-guide .car-filter-make [data-slug="daihatsu"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -20px;
+}
+.design-guide .car-filter-make [data-slug="ferrari"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px -20px;
+}
+.design-guide .car-filter-make [data-slug="fiat"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px -20px;
+}
+.design-guide .car-filter-make [data-slug="ford"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px -20px;
+}
+.design-guide .car-filter-make [data-slug="honda"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px -20px;
+}
+.design-guide .car-filter-make [data-slug="hummer"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px -20px;
+}
+.design-guide .car-filter-make [data-slug="hyundai"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -40px;
+}
+.design-guide .car-filter-make [data-slug="jaguar"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -40px;
+}
+.design-guide .car-filter-make [data-slug="jeep"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -40px;
+}
+.design-guide .car-filter-make [data-slug="kia"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px -40px;
+}
+.design-guide .car-filter-make [data-slug="lamborghini"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px -40px;
+}
+.design-guide .car-filter-make [data-slug="land-rover"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px -40px;
+}
+.design-guide .car-filter-make [data-slug="lexus"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px -40px;
+}
+.design-guide .car-filter-make [data-slug="lotus"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px -40px;
+}
+.design-guide .car-filter-make [data-slug="mahindra"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -60px;
+}
+.design-guide .car-filter-make [data-slug="maserati"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -60px;
+}
+.design-guide .car-filter-make [data-slug="mazda"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -60px;
+}
+.design-guide .car-filter-make [data-slug="mclaren"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px -60px;
+}
+.design-guide .car-filter-make [data-slug="mercedes-amg"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px -60px;
+}
+.design-guide .car-filter-make [data-slug="mercedes-benz"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px -60px;
+}
+.design-guide .car-filter-make [data-slug="mg"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px -60px;
+}
+.design-guide .car-filter-make [data-slug="mini"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px -60px;
+}
+.design-guide .car-filter-make [data-slug="mitsubishi"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -80px;
+}
+.design-guide .car-filter-make [data-slug="nissan"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -80px;
+}
+.design-guide .car-filter-make [data-slug="opel"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -80px;
+}
+.design-guide .car-filter-make [data-slug="peugeot"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px -80px;
+}
+.design-guide .car-filter-make [data-slug="porsche"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px -80px;
+}
+.design-guide .car-filter-make [data-slug="renault"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px -80px;
+}
+.design-guide .car-filter-make [data-slug="rolls-royce"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px -80px;
+}
+.design-guide .car-filter-make [data-slug="saab"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px -80px;
+}
+.design-guide .car-filter-make [data-slug="seat"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -100px;
+}
+.design-guide .car-filter-make [data-slug="skoda"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -100px;
+}
+.design-guide .car-filter-make [data-slug="smart"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -100px;
+}
+.design-guide .car-filter-make [data-slug="ssangyong"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -60px -100px;
+}
+.design-guide .car-filter-make [data-slug="subaru"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -80px -100px;
+}
+.design-guide .car-filter-make [data-slug="suzuki"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -100px -100px;
+}
+.design-guide .car-filter-make [data-slug="tesla"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -120px -100px;
+}
+.design-guide .car-filter-make [data-slug="toyota"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -140px -100px;
+}
+.design-guide .car-filter-make [data-slug="volkswagen"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: 0px -120px;
+}
+.design-guide .car-filter-make [data-slug="volvo"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -20px -120px;
+}
+.design-guide .car-filter-make [data-slug="xpeng"] {
+    --aa-brand-mark: var(--aa-brand-mark-sprite);
+    --aa-brand-position: -40px -120px;
+}

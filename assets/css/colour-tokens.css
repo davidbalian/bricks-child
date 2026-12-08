@@ -1,10 +1,13 @@
-/* The guide is the first consumer. Keep the token scope here until other pages adopt it. */
+/* Menus share this neutral with the public header. The rest of the palette is still in review. */
+:root {
+    --aa-color-surface-muted: #E9EEF4;
+}
+
 .design-guide {
     --aa-color-text: #17273C;
     --aa-color-text-muted: #526174;
     --aa-color-surface: #FFFFFF;
     --aa-color-canvas: #F5F7FA;
-    --aa-color-surface-muted: #E9EEF4;
     --aa-color-border: #D8E0EA;
     --aa-color-brand: #0D86E3;
     --aa-color-brand-deep: #0B72C1;

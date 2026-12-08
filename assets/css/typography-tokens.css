@@ -25,6 +25,20 @@
     --aa-font-weight-current: var(--aa-font-weight-medium);
 }
 
+#brx-content.design-guide :where(label, legend) {
+    --aa-font-family-current: var(--aa-font-family-heading);
+    --aa-font-weight-current: var(--aa-font-weight-medium);
+}
+
+#brx-content.design-guide :where(input, textarea, select, .car-filter-dropdown, .design-guide__input-group) {
+    --aa-font-family-current: var(--aa-font-family-body);
+    --aa-font-weight-current: var(--aa-font-weight-regular);
+}
+
+#brx-content.design-guide :where(.car-filter-dropdown button) {
+    --aa-font-weight-current: var(--aa-font-weight-medium);
+}
+
 /* Preserve the icon font and weight used by existing listing-card controls. */
 #brx-content.design-guide,
 #brx-content.design-guide :where(:not(svg, svg *, .fa, .fas, .far, .fab, [class*="fa-"])) {

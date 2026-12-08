@@ -15,7 +15,8 @@
 #brx-content.design-guide :is(
     input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
     select, textarea, .aa-dealer-archive__logo, .ag-marketplace-verified, .car-card-badge,
-    .car-card-price-insight, .car-card-signal-badge, .car-card-counter, .car-filter-dropdown-button
+    .car-card-price-insight, .car-card-signal-badge, .car-card-counter, .car-filter-dropdown-button,
+    .car-filter-dropdown-menu
 ) {
     border-radius: var(--aa-radius-detail);
 }
@@ -26,7 +27,7 @@
 
 #brx-content.design-guide :is(
     .car-card, .buyer-request-card, .aa-dealer-archive__dealer, .custom-homepage-article,
-    .custom-homepage-brands a, .car-filter-dropdown-menu
+    .custom-homepage-brands a
 ) {
     border-radius: var(--aa-radius-card);
 }

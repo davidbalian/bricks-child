@@ -31,7 +31,7 @@ $styles = array(
     'guide-buyer-requests' => array('/includes/user-manage-listings/buyer-request-form.css', ''),
     'guide-review-stars' => array('/includes/shortcodes/seller-reviews/seller-reviews-display.css', ''),
     'guide-homepage-components' => array('/assets/css/custom-homepage.css', ''),
-    'autoagora-colour-tokens' => array('/assets/css/colour-tokens.css', ''),
+    'guide-brand-marks' => array('/assets/css/marketplace-brand-marks.css', ''),
     'autoagora-design-guide' => array('/assets/css/design-guide.css', ''),
     'autoagora-typography-tokens' => array('/assets/css/typography-tokens.css', ''),
     'autoagora-radius-tokens' => array('/assets/css/radius-tokens.css', ''),
@@ -60,6 +60,27 @@ if (!function_exists('autoagora_marketplace_arrow_link')) {
 autoagora_marketplace_components();
 car_card_enqueue_assets();
 car_filters_enqueue_assets();
+
+$render_preview_select = static function (string $id, string $label, string $placeholder, array $choices, bool $disabled = false, string $selected = ''): void {
+    $options = array();
+    foreach ($choices as $value => $choice) {
+        $options[] = array('value' => $value, 'label' => $choice);
+    }
+
+    echo '<div class="design-guide__select-field"><label for="' . esc_attr($id . '-button') . '">' . esc_html($label) . '</label>';
+    car_filter_render_dropdown(array(
+        'id' => $id,
+        'name' => $id,
+        'placeholder' => $placeholder,
+        'options' => $options,
+        'selected' => $selected,
+        'disabled' => $disabled,
+        'searchable' => false,
+        'show_count' => false,
+        'data_attrs' => array('group' => 'design-guide-controls', 'filter-type' => $id),
+    ));
+    echo '</div>';
+};
 
 $sections = array(
     'foundations' => 'Typography',
@@ -135,7 +156,7 @@ get_header();
                         <div><small>H5 · Detail group</small><h5>Vehicle history</h5></div>
                         <div><small>H6 · Minor heading</small><h6>Service records</h6></div>
                     </div>
-                    <small>Headings and display text use Inter Tight at 500. Body text and labels use Inter at 400. Button labels and emphasis use Inter at 500. All use the font’s default letter spacing.</small>
+                    <small>Headings, display text and field labels use Inter Tight at 500. Body text uses Inter at 400. Button labels and emphasis use Inter at 500. All use the font’s default letter spacing.</small>
                 </div>
                 <div class="design-guide__sample" id="body-copy">
                     <h3>Body copy and metadata</h3>
@@ -327,8 +348,8 @@ get_header();
                 <div class="design-guide__sample" id="selection-inputs">
                     <h3>Selection controls</h3>
                     <div class="design-guide__stack">
-                        <label>District <select><option value="">Choose a district</option><option>Nicosia</option><option>Limassol</option></select></label>
-                        <label>Model <select disabled><option>Select a brand first</option></select></label>
+                        <?php $render_preview_select('guide-district', 'District', 'Choose a district', array('nicosia' => 'Nicosia', 'limassol' => 'Limassol')); ?>
+                        <?php $render_preview_select('guide-disabled-model', 'Model', 'Select a brand first', array(), true); ?>
                         <label class="design-guide__choice"><input type="checkbox" checked> Include listings with photos</label>
                         <fieldset><legend>Seller type</legend>
                             <label class="design-guide__choice"><input type="radio" name="guide-seller" checked> All sellers</label>
@@ -366,7 +387,7 @@ get_header();
                     <h3>Results and sorting</h3>
                     <div class="design-guide__row design-guide__results">
                         <span>24 cars found</span>
-                        <label>Sort by <select><option>Newest</option><option>Best Match</option><option>Price: Low to High</option></select></label>
+                        <?php $render_preview_select('guide-sort', 'Sort by', 'Choose a sort order', array('newest' => 'Newest', 'relevance' => 'Best Match', 'price' => 'Price: Low to High'), false, 'newest'); ?>
                     </div>
                 </div>
                 <div class="design-guide__sample" id="menus">
@@ -639,7 +660,7 @@ get_header();
                         <?php if ($id === 'guide-filters' || $id === 'guide-listing') : ?>
                             <label><?php echo $id === 'guide-filters' ? 'Maximum price' : 'Asking price'; ?> <input type="number" min="1" placeholder="€20,000"></label>
                         <?php elseif ($id === 'guide-report') : ?>
-                            <label>Reason <select><option>Incorrect vehicle details</option><option>Listing is no longer available</option></select></label>
+                            <?php $render_preview_select('guide-report-reason', 'Reason', 'Choose a reason', array('details' => 'Incorrect vehicle details', 'availability' => 'Listing is no longer available')); ?>
                             <label>Details <textarea rows="3" placeholder="Add any useful context"></textarea></label>
                         <?php elseif ($id === 'guide-share') : ?>
                             <label>Listing link <input type="url" readonly value="<?php echo esc_url($car_id ? get_permalink($car_id) : $cars_url); ?>"></label>
