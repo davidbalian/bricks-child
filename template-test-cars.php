@@ -120,7 +120,6 @@ wp_enqueue_style( 'bricks-child-cars-page-css', $browse_asset_url . $browse_layo
 
 // Temporarily disable the inline search strip on the cars browse template.
 remove_action( 'wp_body_open', 'autoagora_global_search_render_browse_strip', 6 );
-get_header();
 
 $listing_atts = array(
     'posts_per_page'     => 24,
@@ -151,11 +150,35 @@ $listing_atts = car_listings_apply_request_sort_to_atts( $listing_atts );
 
 // Build query applying all URL filter params (make, model, price, mileage, body_type, etc.)
 $query_args = car_listings_build_query_args( $listing_atts );
+$location_lat = filter_input( INPUT_GET, 'loc_lat', FILTER_VALIDATE_FLOAT );
+$location_lng = filter_input( INPUT_GET, 'loc_lng', FILTER_VALIDATE_FLOAT );
+if ( $location_lat && $location_lng && function_exists( 'car_filters_location_radius_clauses' ) ) {
+    $radius = filter_input( INPUT_GET, 'loc_radius', FILTER_VALIDATE_INT );
+    $query_args['car_location_radius_filter'] = array(
+        'lat'       => $location_lat,
+        'lng'       => $location_lng,
+        'radius_km' => $radius >= 1 ? min( 200, $radius ) : 25,
+    );
+    add_filter( 'posts_clauses', 'car_filters_location_radius_clauses', 11, 2 );
+}
 $cars_query   = car_listings_execute_query( $query_args );
+if ( isset( $query_args['car_location_radius_filter'] ) ) {
+    remove_filter( 'posts_clauses', 'car_filters_location_radius_clauses', 11 );
+}
 $current_page = max( 1, (int) ( $query_args['paged'] ?? 1 ) );
+$pagination_base = trailingslashit( get_permalink( get_queried_object_id() ) );
+$pagination_format = user_trailingslashit( $GLOBALS['wp_rewrite']->pagination_base . '/%#%', 'paged' );
 $request_ctx = function_exists( 'autoagora_get_active_car_filter_context' )
     ? autoagora_get_active_car_filter_context()
     : array();
+$pagination_filters = array();
+if ( ! empty( $request_ctx['is_filter_route'] ) ) {
+    foreach ( array( 'make', 'model' ) as $key ) {
+        if ( empty( $_GET[ $key ] ) && ! empty( $request_ctx[ $key . '_slug' ] ) ) {
+            $pagination_filters[ $key ] = $request_ctx[ $key . '_slug' ];
+        }
+    }
+}
 $has_server_filters = !empty( $request_ctx['make_slug'] ) || !empty( $request_ctx['model_slug'] );
 if ( ! $has_server_filters ) {
     foreach ( array( 'make', 'model', 'car_search', 'price_min', 'price_max', 'mileage_min', 'mileage_max', 'year_min', 'year_max', 'fuel_type', 'body_type', 'engine_capacity_min', 'engine_capacity_max', 'hp_min', 'hp_max', 'numowners_min', 'numowners_max', 'transmission', 'drive_type', 'exterior_color', 'interior_color', 'number_of_doors', 'number_of_seats', 'availability', 'isantique', 'extras', 'vehiclehistory', 'car_city', 'loc_lat', 'loc_lng', 'loc_radius' ) as $k ) {
@@ -170,6 +193,20 @@ if ( ! $has_server_filters ) {
 if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_card' && function_exists( 'car_card_enqueue_assets' ) ) {
     car_card_enqueue_assets();
 }
+
+if ( $current_page > 1 && $current_page <= $cars_query->max_num_pages && empty( $_GET ) && ! $has_server_filters ) {
+    $page_canonical = $pagination_base . str_replace( '%#%', $current_page, $pagination_format );
+    $request_path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
+    if ( $request_path === wp_parse_url( $page_canonical, PHP_URL_PATH ) ) {
+        $canonical_for_page = static function () use ( $page_canonical ) {
+            return $page_canonical;
+        };
+        add_filter( 'wpseo_canonical', $canonical_for_page );
+        add_filter( 'get_canonical_url', $canonical_for_page );
+    }
+}
+
+get_header();
 ?>
 
 <!-- Filters bar -->
@@ -358,6 +395,9 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
     <div class="car-listings-container"
          id="test-cars-listings"
          data-atts="<?php echo esc_attr( wp_json_encode( $listing_atts ) ); ?>"
+         data-pagination-base="<?php echo esc_url( $pagination_base ); ?>"
+         data-pagination-format="<?php echo esc_attr( $pagination_format ); ?>"
+         data-pagination-filters="<?php echo esc_attr( wp_json_encode( $pagination_filters ) ); ?>"
          data-page="<?php echo esc_attr( (string) $current_page ); ?>"
          data-max-pages="<?php echo esc_attr( $cars_query->max_num_pages ); ?>"
          data-server-filtered="<?php echo $has_server_filters ? 'true' : 'false'; ?>">
@@ -390,6 +430,9 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
                 echo paginate_links( array(
                     'total'     => $cars_query->max_num_pages,
                     'current'   => $current_page,
+                    'base'      => $pagination_base . '%_%',
+                    'format'    => $pagination_format,
+                    'add_args'  => $pagination_filters,
                     'prev_text' => __('Previous', 'bricks-child'),
                     'next_text' => __('Next', 'bricks-child'),
                     'type'      => 'list',
@@ -553,6 +596,12 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
     var $chips      = $('#tcp-active-filters');
     var $results    = $('#tcp-results-count');
     var group       = 'default';
+    var browseUrl = new URL($container.attr('data-pagination-base'));
+    var pageFormat = $container.attr('data-pagination-format');
+    var routeFilters = $container.data('pagination-filters');
+    var initialPath = window.location.pathname;
+    var resultsUrl = window.location.pathname + window.location.search;
+    var pageRequest;
     var locationState = {
         lat: null,
         lng: null,
@@ -589,27 +638,54 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
     var quickRangeFilterKeys = ['price', 'mileage', 'year', 'engine_capacity'];
     var quickSelectFilterKeys = ['fuel_type', 'body_type', 'transmission'];
 
+    function paginationUrl(page, source) {
+        var url = new URL(browseUrl);
+        url.search = source.search;
+        url.searchParams.delete('page');
+        url.searchParams.delete('paged');
+        if (source.pathname === initialPath) {
+            Object.keys(routeFilters).forEach(function(key) {
+                if (!url.searchParams.has(key)) url.searchParams.set(key, routeFilters[key]);
+            });
+        }
+        if (page > 1) {
+            url.pathname += pageFormat.replace('%#%', String(page));
+        }
+        return url;
+    }
+
+    function commitResultsUrl(url, replace) {
+        var next = url.pathname + url.search;
+        if (next !== window.location.pathname + window.location.search) {
+            try {
+                if (replace) {
+                    window.history.replaceState(window.history.state, '', url.href);
+                } else {
+                    window.history.pushState(null, '', url.href);
+                }
+            } catch (error) {
+                window.location[replace ? 'replace' : 'assign'](url.href);
+                return;
+            }
+        }
+        resultsUrl = next;
+    }
+
+    window.addEventListener('popstate', function() {
+        if (window.location.pathname + window.location.search !== resultsUrl) {
+            // The request URL is the source of truth for listings and filter controls.
+            window.location.reload();
+        }
+    });
+
     function updatePagination(html) {
         $pagination.html(html || '');
-        var base = new URL(window.location.href);
-        base.pathname = base.pathname.replace(/\/page\/\d+\/?$/, '/');
-        base.hash = '';
-        base.searchParams.delete('page');
-        base.searchParams.delete('paged');
-
-        var atts = $container.data('atts') || {};
-        if (atts.orderby) base.searchParams.set('cars_orderby', atts.orderby);
-        if (atts.order) base.searchParams.set('cars_order', atts.order);
-
-        // The shared filter endpoint returns fragment links. Give them real
-        // destinations for browsers or taps that fall back to navigation.
+        var source = new URL(window.location.href);
         $pagination.find('a.page-numbers[href]').each(function() {
             var page = Number(this.hash.slice(1));
             if (!Number.isSafeInteger(page) || page < 1) return;
 
-            var url = new URL(base);
-            if (page > 1) url.searchParams.set('paged', String(page));
-            this.href = url.href;
+            this.href = paginationUrl(page, source).href;
         });
     }
 
@@ -965,11 +1041,7 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         $('.tcp-radius-preset[data-radius="' + radiusKm + '"]').addClass('active');
     }
 
-    function syncLocationParamsToUrl() {
-        if (typeof window === 'undefined' || !window.history || !window.URLSearchParams) {
-            return;
-        }
-        var url = new URL(window.location.href);
+    function setLocationParams(url) {
         var params = url.searchParams;
 
         params.delete('loc_lat');
@@ -985,8 +1057,6 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
                 params.set('loc_label', locationState.label);
             }
         }
-
-        window.history.replaceState({}, '', url.toString());
     }
 
     function hydrateLocationFromUrl() {
@@ -1000,7 +1070,7 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         var radius = parseInt(params.get('loc_radius') || '', 10);
         var label = params.get('loc_label') || '';
 
-        if (isNaN(lat) || isNaN(lng)) {
+        if (!lat || !lng) {
             return false;
         }
 
@@ -1242,7 +1312,6 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
             if (locationCircle) {
                 locationCircle.setRadius(locationState.radiusKm * 1000);
             }
-            syncLocationParamsToUrl();
         } else {
             CarFilters.setState(group, key, '');
             var filterCls = filterClassMap[key] || key;
@@ -1301,7 +1370,6 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         locationState.active = true;
         closeLocationModal();
         buildChips();
-        syncLocationParamsToUrl();
         CarFilters.triggerFilter(group);
     });
 
@@ -1309,17 +1377,21 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         clearFilter('location_radius');
         closeLocationModal();
         buildChips();
-        syncLocationParamsToUrl();
         CarFilters.triggerFilter(group);
     });
 
     // Rebuild chips whenever filters update
     $(document).on('carFilters:updated', function(e, g, data) {
-        syncLocationParamsToUrl();
+        if (g !== group) return;
+        var page = data.current_page || 1;
+        var url = paginationUrl(page, new URL(window.location.href));
+        setLocationParams(url);
+        setSortParams(url);
+        commitResultsUrl(url, true);
         if (data.pagination_html !== undefined) {
             updatePagination(data.pagination_html);
         }
-        $container.data('page', data.current_page || 1);
+        $container.data('page', page);
         $container.data('max-pages', data.max_pages || 1);
         if (data.found_posts !== undefined) {
             updateResultsCount(data.found_posts);
@@ -1352,6 +1424,31 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         }
     });
 
+    function setSortParams(url) {
+        var params = url.searchParams;
+        var atts = $container.data('atts') || {};
+        ['orderby', 'order', 'cars_orderby', 'cars_order'].forEach(function(key) {
+            params.delete(key);
+        });
+        if (atts.orderby !== 'date' || atts.order !== 'DESC') {
+            params.set('cars_orderby', atts.orderby);
+            params.set('cars_order', atts.order);
+        }
+    }
+
+    function canLoadPage(url) {
+        if (!window.carFiltersConfig || !window.CarFilters || url.searchParams.has('car_search') ||
+            CarFilters.activeAjaxRequests[group]) {
+            return false;
+        }
+        // A newly opened page may still be resolving its make/model, and the
+        // filter form may contain unapplied edits. Follow the real link in either case.
+        var form = new URL(CarFilters.buildResultsUrl(group), window.location.href);
+        return allFilterKeys.every(function(key) {
+            return (form.searchParams.get(key) || '') === (url.searchParams.get(key) || '');
+        });
+    }
+
     $sort.on('click', '.tcp-sort-option', function() {
         var $opt = $(this);
         var orderby = $opt.data('orderby');
@@ -1372,16 +1469,25 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
         // Also update the data attribute for future reads
         $container.attr('data-atts', JSON.stringify(atts));
 
-        loadPage(1, { scroll: false });
+        var url = paginationUrl(1, new URL(window.location.href));
+        setSortParams(url);
+        if (!canLoadPage(url)) {
+            window.location.assign(url.href);
+            return;
+        }
+        loadPage(1, { scroll: false, url: url });
     });
 
     /* ── AJAX pagination ── */
     function loadPage(page, opts) {
         opts = opts || {};
+        if (pageRequest) pageRequest.abort();
         var filterData = (window.CarFilters && CarFilters.getFilterData)
             ? CarFilters.getFilterData(group)
             : {};
         var listingAtts = $container.data('atts') || {};
+        var params = (opts.url || new URL(window.location.href)).searchParams;
+        var radius = parseInt(params.get('loc_radius'), 10);
 
         $wrapper.removeClass('car-listings-loading-cleared').addClass('car-listings-loading');
         var loadingWatchdog = window.setTimeout(function() {
@@ -1397,31 +1503,38 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
             locationActive: locationState.active
         });
 
-        $.ajax({
+        pageRequest = $.ajax({
             url: carFiltersConfig.ajaxUrl,
             type: 'POST',
             timeout: 15000,
+            autoagoraCarsPage: true,
             data: $.extend({
                 action: 'car_filters_filter_listings',
                 nonce: carFiltersConfig.nonce,
                 response_format: 'json',
                 page: page,
                 listing_atts: JSON.stringify(listingAtts),
-                location_lat: locationState.active ? locationState.lat : '',
-                location_lng: locationState.active ? locationState.lng : '',
-                location_radius_km: locationState.active ? locationState.radiusKm : ''
+                location_lat: params.get('loc_lat') || '',
+                location_lng: params.get('loc_lng') || '',
+                location_radius_km: radius >= 1 ? Math.min(200, radius) : 25
             }, filterData),
             success: function(response) {
                 console.info('[AutoAgora cars template] ajax response', response);
-                if (response.success) {
+                if (response && response.success && response.data && Number(response.data.current_page) === page) {
                     try {
                         if (response.data.cards && window.carListingCardsRender) {
                             window.carListingCardsRender.renderInto($wrapper[0], response.data.cards);
                         } else if (response.data.html) {
                             $wrapper.html(response.data.html);
+                        } else {
+                            throw new Error('Missing listings in pagination response');
                         }
                     } catch (renderError) {
                         console.error('[AutoAgora cars template] render error', renderError);
+                        if (opts.url) {
+                            window.location.assign(opts.url.href);
+                            return;
+                        }
                         $wrapper.html('<p class="car-listings-no-results">' + escapeHtml(t('Unable to render listings. Please refresh the page.')) + '</p>');
                     }
                     $container.data('page', response.data.current_page);
@@ -1429,28 +1542,30 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
                     if (response.data.found_posts !== undefined) {
                         updateResultsCount(response.data.found_posts);
                     }
-                    syncLocationParamsToUrl();
+                    if (opts.url) commitResultsUrl(opts.url, false);
                     updatePagination(response.data.pagination_html);
                     if (opts.scroll !== false) {
                         window.scrollTo(0, 0);
                     }
-                } else if (opts.fallbackUrl) {
-                    window.location.assign(opts.fallbackUrl);
+                } else if (opts.url) {
+                    window.location.assign(opts.url.href);
                 }
             },
             error: function(xhr, status, error) {
+                if (status === 'abort') return;
                 console.error('[AutoAgora cars template] ajax error', {
                     status: status,
                     error: error,
                     responseText: xhr && xhr.responseText ? xhr.responseText.slice(0, 800) : ''
                 });
-                if (opts.fallbackUrl) {
-                    window.location.assign(opts.fallbackUrl);
+                if (opts.url) {
+                    window.location.assign(opts.url.href);
                     return;
                 }
                 $wrapper.html('<p class="car-listings-no-results">' + escapeHtml(t('Unable to load listings. Please refresh the page.')) + '</p>');
             },
             complete: function() {
+                pageRequest = null;
                 window.clearTimeout(loadingWatchdog);
                 $wrapper.removeClass('car-listings-loading');
                 console.info('[AutoAgora cars template] ajax complete', { page: page });
@@ -1459,26 +1574,25 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
     }
 
     $container.on('click', '.tcp-pagination a.page-numbers', function(e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.carFiltersConfig) {
+        if (e.isDefaultPrevented() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) {
             return;
         }
 
         var url = new URL(this.href);
-        // Free-text search is applied by the page query, not the filter endpoint.
-        if (url.searchParams.has('car_search')) return;
-
-        var pathPage = url.pathname.match(/\/page\/(\d+)\/?$/);
-        var page = Number(url.searchParams.get('paged') || (pathPage && pathPage[1]) || 1);
-        if (!Number.isSafeInteger(page) || page < 1) return;
+        var pathPage = url.pathname.replace(/\/$/, '').split('/').pop();
+        var page = url.pathname === browseUrl.pathname ? 1 : Number(pathPage);
+        if (!Number.isSafeInteger(page) || page < 1 || url.origin !== browseUrl.origin ||
+            paginationUrl(page, url).pathname !== url.pathname || !canLoadPage(url)) return;
 
         e.preventDefault();
-        loadPage(page, { fallbackUrl: url.href });
+        loadPage(page, { url: url });
     });
 
     // Keep filter requests in sync with the current browse settings.
     $(document).on('ajaxSend', function(e, xhr, settings) {
-        if (settings.data && typeof settings.data === 'string' &&
+        if (!settings.autoagoraCarsPage && settings.data && typeof settings.data === 'string' &&
             settings.data.indexOf('action=car_filters_filter_listings') !== -1) {
+            if (pageRequest) pageRequest.abort();
             // Re-inject updated listing_atts into the request data
             var atts = $container.data('atts') || {};
             settings.data = settings.data.replace(
@@ -1500,18 +1614,12 @@ if ( isset( $listing_atts['card_type'] ) && $listing_atts['card_type'] === 'car_
 
     // Build initial chips on load
     $(document).ready(function() {
-        var hasLocationFromUrl = hydrateLocationFromUrl();
+        hydrateLocationFromUrl();
         setTimeout(buildChips, 100);
         updateLocationRadiusUI(locationState.radiusKm);
         var initialCountText = parseInt($results.text(), 10);
         if (!isNaN(initialCountText)) {
             updateClearAllButton(initialCountText);
-        }
-        if (hasLocationFromUrl) {
-            var initialListingsPage = (window.CarFilters && CarFilters.resolveListingsPageFromContainerOrUrl)
-                ? CarFilters.resolveListingsPageFromContainerOrUrl($container)
-                : (parseInt($container.attr('data-page'), 10) || 1);
-            loadPage(initialListingsPage, { scroll: false });
         }
     });
 
