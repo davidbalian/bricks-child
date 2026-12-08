@@ -56,14 +56,16 @@
 }
 
 .custom-homepage-hero-image {
+    inset-inline-start: auto;
     z-index: -2;
+    width: 62%;
     object-fit: cover;
-    object-position: center 63%;
+    object-position: center top;
 }
 
 .custom-homepage-hero-banner::after {
     z-index: -1;
-    background: linear-gradient(90deg, #10243b 1%, rgb(16 36 59 / 92%) 29%, rgb(16 36 59 / 20%) 75%);
+    background: linear-gradient(90deg, #10243b 37%, rgb(16 36 59 / 75%) 45%, transparent 62%);
     content: "";
 }
 
@@ -332,8 +334,13 @@
         padding: 1.35rem 1.2rem 3.5rem;
     }
 
+    .custom-homepage-hero-image {
+        inset-inline-start: 0;
+        width: 100%;
+    }
+
     .custom-homepage-hero-banner::after {
-        background: linear-gradient(90deg, rgb(16 36 59 / 95%), rgb(16 36 59 / 55%));
+        background: linear-gradient(90deg, rgb(16 36 59 / 94%), rgb(16 36 59 / 48%));
     }
 
     .custom-homepage-search-card {

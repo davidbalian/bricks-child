@@ -30,8 +30,8 @@ if (function_exists('car_card_enqueue_assets')) {
 $cars_url = autoagora_localized_page_url('cars');
 $sell_url = autoagora_localized_page_url('add-listing');
 $blog_url = get_post_type_archive_link('cyprus_posts') ?: autoagora_localized_page_url('blog');
-$uploads = wp_get_upload_dir();
-$hero_url = $uploads['baseurl'] . '/2025/04/hero-bg-1024x683.webp';
+// Photo by Kampus Production on Pexels (7669212).
+$hero_image_base = $theme_uri . '/assets/images/homepage-family-7669212-';
 $brand_marks = $theme_uri . '/assets/car-brand-marks.svg';
 
 $brands = array(
@@ -97,8 +97,13 @@ get_header();
     <section class="custom-homepage-hero" aria-labelledby="custom-homepage-title">
         <div class="custom-homepage-container">
             <div class="custom-homepage-hero-banner">
-                <img class="custom-homepage-hero-image" src="<?php echo esc_url($hero_url); ?>"
-                    alt="" width="1024" height="683" fetchpriority="high" decoding="async">
+                <img class="custom-homepage-hero-image"
+                    src="<?php echo esc_url($hero_image_base . '960.webp'); ?>"
+                    srcset="<?php echo esc_url($hero_image_base . '640.webp'); ?> 640w,
+                            <?php echo esc_url($hero_image_base . '960.webp'); ?> 960w,
+                            <?php echo esc_url($hero_image_base . '1600.webp'); ?> 1600w"
+                    sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1328px) 62vw, 794px"
+                    alt="" width="960" height="641" fetchpriority="high" decoding="async">
                 <div class="custom-homepage-hero-copy">
                     <h1 id="custom-homepage-title"><?php esc_html_e('Find your next car in Cyprus', 'bricks-child'); ?></h1>
                     <p><?php esc_html_e('Search used cars from local dealerships and private sellers.', 'bricks-child'); ?></p>
