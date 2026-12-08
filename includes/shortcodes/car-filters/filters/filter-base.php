@@ -39,11 +39,13 @@ function car_filter_get_default_atts() {
  *     @type string $id           Unique ID for the dropdown
  *     @type string $name         Name attribute
  *     @type string $placeholder  Placeholder text
+ *     @type string $button_prefix Text displayed before the selected value
  *     @type array  $options      Array of options: [['value' => '', 'label' => '', 'slug' => '', 'count' => 0]]
  *     @type array  $popular      Optional array of popular options (shown first)
  *     @type string $selected     Currently selected value
  *     @type bool   $disabled     Whether dropdown is disabled
  *     @type bool   $show_count   Whether to show counts
+ *     @type bool   $show_empty   Whether to offer an empty selection
  *     @type bool   $searchable   Whether to show search input
  *     @type array  $data_attrs   Additional data attributes
  * }
@@ -53,12 +55,14 @@ function car_filter_render_dropdown($args) {
         'id'          => '',
         'name'        => '',
         'placeholder' => __( 'Select...', 'bricks-child' ),
+        'button_prefix' => '',
         'options'     => array(),
         'popular'     => array(),
         'selected'    => '',
         'multiselect' => false,
         'disabled'    => false,
         'show_count'  => true,
+        'show_empty'  => true,
         'searchable'  => true,
         'data_attrs'  => array(),
     );
@@ -125,7 +129,11 @@ function car_filter_render_dropdown($args) {
                 id="<?php echo esc_attr($args['id']); ?>-button"
                 aria-haspopup="listbox"
                 aria-expanded="false"
+                aria-controls="<?php echo esc_attr($args['id']); ?>-menu"
                 <?php echo $disabled_attr; ?>>
+            <?php if ($args['button_prefix'] !== '') : ?>
+                <span class="car-filter-dropdown-prefix"><?php echo esc_html($args['button_prefix']); ?></span>
+            <?php endif; ?>
             <span class="car-filter-dropdown-text<?php echo $has_selection ? '' : ' placeholder'; ?>"><?php echo esc_html($selected_label); ?></span>
             <span class="car-filter-dropdown-arrow">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -144,7 +152,7 @@ function car_filter_render_dropdown($args) {
             <?php endif; ?>
 
             <div class="car-filter-dropdown-options" id="<?php echo esc_attr($args['id']); ?>-options">
-                <!-- All option -->
+                <?php if ($args['show_empty']) : ?>
                 <button type="button"
                         class="car-filter-dropdown-option<?php echo empty($selected_values) ? ' selected' : ''; ?>"
                         role="option"
@@ -152,6 +160,7 @@ function car_filter_render_dropdown($args) {
                         data-slug="">
                     <?php echo esc_html($args['placeholder']); ?>
                 </button>
+                <?php endif; ?>
 
                 <?php
                 // Build list of popular values to exclude from main list
@@ -209,7 +218,9 @@ function car_filter_render_dropdown($args) {
                 aria-hidden="true"
                 tabindex="-1"
                 <?php echo $disabled_attr; ?>>
-            <option value=""><?php echo esc_html($args['placeholder']); ?></option>
+            <?php if ($args['show_empty']) : ?>
+                <option value=""><?php echo esc_html($args['placeholder']); ?></option>
+            <?php endif; ?>
             <?php foreach ($args['options'] as $option) : ?>
                 <option value="<?php echo esc_attr($option['value']); ?>"
                         data-slug="<?php echo esc_attr($option['slug'] ?? ''); ?>"

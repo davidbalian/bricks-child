@@ -61,24 +61,28 @@ autoagora_marketplace_components();
 car_card_enqueue_assets();
 car_filters_enqueue_assets();
 
-$render_preview_select = static function (string $id, string $label, string $placeholder, array $choices, bool $disabled = false, string $selected = ''): void {
+$render_preview_select = static function (string $id, string $label, string $placeholder, array $choices, bool $disabled = false, array $settings = array()): void {
     $options = array();
     foreach ($choices as $value => $choice) {
         $options[] = array('value' => $value, 'label' => $choice);
     }
 
-    echo '<div class="design-guide__select-field"><label for="' . esc_attr($id . '-button') . '">' . esc_html($label) . '</label>';
-    car_filter_render_dropdown(array(
+    if (isset($settings['button_prefix'])) {
+        echo '<div class="design-guide__sort">';
+    } else {
+        echo '<div class="design-guide__select-field"><label for="' . esc_attr($id . '-button') . '">' . esc_html($label) . '</label>';
+    }
+
+    car_filter_render_dropdown(array_merge(array(
         'id' => $id,
         'name' => $id,
         'placeholder' => $placeholder,
         'options' => $options,
-        'selected' => $selected,
         'disabled' => $disabled,
         'searchable' => false,
         'show_count' => false,
         'data_attrs' => array('group' => 'design-guide-controls', 'filter-type' => $id),
-    ));
+    ), $settings));
     echo '</div>';
 };
 
@@ -387,7 +391,23 @@ get_header();
                     <h3>Results and sorting</h3>
                     <div class="design-guide__row design-guide__results">
                         <span>24 cars found</span>
-                        <?php $render_preview_select('guide-sort', 'Sort by', 'Choose a sort order', array('newest' => 'Newest', 'relevance' => 'Best Match', 'price' => 'Price: Low to High'), false, 'newest'); ?>
+                        <?php
+                        $render_preview_select('guide-sort', 'Sort by:', 'Newest', array(
+                            'newest' => 'Newest',
+                            'relevance' => 'Best Match',
+                            'oldest' => 'Oldest',
+                            'price-asc' => 'Price: Low to High',
+                            'price-desc' => 'Price: High to Low',
+                            'mileage-asc' => 'Mileage: Low to High',
+                            'mileage-desc' => 'Mileage: High to Low',
+                            'year-desc' => 'Year: Newest',
+                            'year-asc' => 'Year: Oldest',
+                        ), false, array(
+                            'button_prefix' => 'Sort by:',
+                            'selected' => 'newest',
+                            'show_empty' => false,
+                        ));
+                        ?>
                     </div>
                 </div>
                 <div class="design-guide__sample" id="menus">

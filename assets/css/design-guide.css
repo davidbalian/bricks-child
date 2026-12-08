@@ -189,7 +189,6 @@
 }
 
 .design-guide__select-field label { margin: 0; }
-.design-guide__results .design-guide__select-field { min-width: min(100%, 12rem); }
 
 .design-guide :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     min-width: 0;
@@ -613,6 +612,40 @@
     border: 1px solid var(--aa-color-border);
     background-color: var(--aa-color-surface);
     color: var(--aa-color-text);
+}
+
+.design-guide__sort { min-width: 0; margin-inline-start: auto; }
+
+#brx-content.design-guide .design-guide__sort .car-filter-dropdown-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 38px;
+    padding: .25rem .4rem;
+    border: 0;
+    background-color: transparent;
+    font-size: var(--small-font-size, 14px);
+}
+
+#brx-content.design-guide .design-guide__sort .car-filter-dropdown-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background-color: var(--aa-color-surface-muted);
+}
+
+.design-guide__sort .car-filter-dropdown-prefix { color: var(--aa-color-text-muted); }
+.design-guide__sort .car-filter-dropdown-text { flex: 0 1 auto; }
+
+.design-guide__sort .car-filter-dropdown-arrow {
+    position: static;
+    transform: none;
+}
+
+.design-guide__sort .car-filter-dropdown.open .car-filter-dropdown-arrow { transform: rotate(180deg); }
+.design-guide__sort .car-filter-dropdown-arrow svg { width: 18px; height: 18px; }
+
+.design-guide__sort .car-filter-dropdown-menu {
+    inset-inline: auto 0;
+    inline-size: max(100%, 12.5rem);
+    max-inline-size: calc(100vw - 3rem);
 }
 
 #brx-content.design-guide :is(input, textarea)::placeholder,
