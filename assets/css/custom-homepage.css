@@ -111,9 +111,14 @@
 
 .custom-homepage-search-card .car-filters-container[data-group="homepage"] .car-filters-wrapper {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     margin: 0;
+    align-items: end;
+}
+
+.custom-homepage-search-card .car-filters-container[data-group="homepage"] :is(.car-filters-item-price, .car-filters-item-mileage) {
+    grid-column: 1 / -1;
 }
 
 .custom-homepage-search-card .car-filters-item {
@@ -133,6 +138,7 @@
 
 .custom-homepage-search-card .car-filter-dropdown-button {
     padding-block: 0.45rem;
+    padding-right: 1.5rem;
 }
 
 .custom-homepage-search-card .car-filter-range {
