@@ -646,11 +646,7 @@
 .design-guide .car-filter-dropdown-button:disabled .car-filter-dropdown-text { color: var(--aa-color-text-muted); }
 
 #brx-content.design-guide .car-filter-input {
-    box-sizing: border-box;
-    min-height: var(--aa-input-height);
-    padding: .625rem .75rem !important;
-    border: 1px solid var(--aa-color-border) !important;
-    background-color: var(--aa-color-surface) !important;
+    background-color: var(--aa-color-surface-muted) !important;
     color: var(--aa-color-text) !important;
 }
 
