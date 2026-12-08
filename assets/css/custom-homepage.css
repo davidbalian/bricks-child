@@ -38,7 +38,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr);
     grid-template-areas: "search photo";
-    border: 1px solid var(--home-line);
     border-radius: 1.5rem;
     background: #fff;
     box-shadow: 0 12px 32px rgb(23 43 67 / 9%);
