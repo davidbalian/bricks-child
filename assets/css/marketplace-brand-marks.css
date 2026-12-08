@@ -4,11 +4,12 @@
    Mercedes-AMG: https://commons.wikimedia.org/wiki/File:AMG_logo.svg
    The 2× WebP sprite uses 40 px cells in reading order. */
 
-.design-guide .car-filter-make .car-filter-dropdown-option::before {
+.design-guide .car-filter-make .car-filter-dropdown-option[data-slug]:not([data-slug=""])::before {
     content: "";
     flex: 0 0 20px;
     inline-size: 20px;
     block-size: 20px;
+    margin-inline-end: 3px;
     background: var(--aa-brand-mark, none) no-repeat;
     background-size: 160px 140px;
     background-position: var(--aa-brand-position, 0 0);
